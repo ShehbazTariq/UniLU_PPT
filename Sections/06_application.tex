@@ -1,11 +1,36 @@
-% ── Example section: figure placeholder ──────────────────────────────────
+% ── Example section: native TikZ diagram exhibit ─────────────────────────
 \section{Figures}
 
-\begin{frame}{Missing figures remain visible during drafting}
-Insert figures with \texttt{\textbackslash includegraphics}\framecite{Source: example figure source}. Missing files
-render as a placeholder box (see the preamble), so the deck always compiles.
-\begin{center}
-  % audit: allow-missing-asset -- this frame demonstrates the placeholder.
-  \includegraphics[height=0.45\paperheight]{img/example.pdf}
-\end{center}
+\subsection{Evidence-first exhibits}
+\begin{frame}{One clear visual exhibit carries each technical result slide}
+\vspace{0.6em}
+\centering
+\begin{tikzpicture}[
+  node distance=12mm,
+  stage/.style={
+    draw=arcgrey, fill=softbg, line width=0.9pt, rounded corners=3pt,
+    minimum width=3.3cm, minimum height=1.35cm, text width=3.0cm,
+    align=center, font=\sffamily\small, text=ink
+  },
+  accent/.style={
+    draw=titlenavy, fill=titlenavy, line width=0.9pt, rounded corners=3pt,
+    minimum width=3.6cm, minimum height=1.35cm, text width=3.3cm,
+    align=center, font=\sffamily\bfseries\small, text=white
+  },
+  flow/.style={-{Latex[length=2.2mm]}, thick, color=titlenavy}
+]
+  \node[stage] (src) {Source data};
+  \node[stage, right=of src] (ana) {Verified analysis};
+  \node[accent, right=of ana] (clm) {Supported claim};
+
+  \draw[flow] (src) -- node[above, midway, font=\sffamily\scriptsize, text=sectiongrey] {audit} (ana);
+  \draw[flow] (ana) -- node[above, midway, font=\sffamily\scriptsize, text=sectiongrey] {evidence} (clm);
+\end{tikzpicture}
+
+\vspace{1.2em}
+\raggedright
+\begin{itemize}[<+->]
+  \item Prefer vector PDF or PGF plots for data, and keep TikZ node geometry stable across overlays.
+  \item Missing external figures render as a labelled placeholder box so drafts always compile cleanly.
+\end{itemize}
 \end{frame}

@@ -1,15 +1,11 @@
 <#
 .SYNOPSIS
-  Build one Beamer section file, or one labeled frame, in isolation.
+  Build one Beamer section file, or one labeled frame, in isolation into build/.
 
 .DESCRIPTION
-  Generates a temporary preview driver at the deck root. The driver loads the
-  normal preamble and metadata, then inputs only the requested source file. If
-  -FrameLabel is supplied, the driver also uses Beamer's \includeonlyframes.
-
-  This is for fast layout checks while editing. Run the full build.ps1 before
-  delivering a deck, because the full deck is still the source of final frame
-  numbers, section navigation, references, and closing/title geometry.
+  Creates a temporary preview driver inside build/, loads the normal preamble
+  and metadata, and inputs only the requested source file. If -FrameLabel is
+  supplied, uses Beamer's \includeonlyframes. Keeps the repository root clean.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File academic-beamer/scripts/preview.ps1 `
@@ -25,8 +21,12 @@ param(
   [string]$Source,
   [string]$FrameLabel = '',
   [string]$Job = '_preview',
+  [string]$OutDir = 'build',
   [switch]$Open
 )
+
+$ErrorActionPreference = 'Stop'
+$stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 
 Get-Process Acrobat, AcroRd32, SumatraPDF, FoxitReader, texworks -ErrorAction SilentlyContinue |
   Stop-Process -Force -ErrorAction SilentlyContinue
@@ -44,9 +44,15 @@ if (-not (Test-Path -LiteralPath $sourcePath)) {
   exit 1
 }
 
+$buildDir = Join-Path $Root $OutDir
+if (-not (Test-Path -LiteralPath $buildDir)) {
+  New-Item -ItemType Directory -Path $buildDir -Force | Out-Null
+}
+
 $sourceForTex = $Source.Replace('\', '/')
-$driver = Join-Path $Root "$Job.tex"
-$pdf = Join-Path $Root "$Job.pdf"
+$driver = Join-Path $buildDir "$Job.tex"
+$pdf = Join-Path $buildDir "$Job.pdf"
+$log = Join-Path $buildDir "$Job.log"
 
 if (Test-Path -LiteralPath $pdf) {
   Remove-Item -LiteralPath $pdf -Force -ErrorAction SilentlyContinue
@@ -63,37 +69,42 @@ $driverLines += '\begin{document}'
 $driverLines += "\input{$sourceForTex}"
 $driverLines += '\end{document}'
 
-Set-Content -LiteralPath $driver -Value $driverLines -Encoding ASCII
+Set-Content -LiteralPath $driver -Value $driverLines -Encoding UTF8
 
-& pdflatex -interaction=nonstopmode "$Job.tex" | Out-Null
-& pdflatex -interaction=nonstopmode "$Job.tex" | Out-Null
-$exitCode = $LASTEXITCODE
+& pdflatex -interaction=nonstopmode -halt-on-error "-output-directory=$OutDir" $driver | Out-Null
+$rc1 = $LASTEXITCODE
+$rc2 = 1
+if ($rc1 -eq 0) {
+  & pdflatex -interaction=nonstopmode -halt-on-error "-output-directory=$OutDir" $driver | Out-Null
+  $rc2 = $LASTEXITCODE
+}
 
-if ((Test-Path -LiteralPath $pdf) -and ($exitCode -eq 0)) {
-  Write-Host "OK  -> $pdf"
+$stopwatch.Stop()
+$elapsed = "{0:F2}s" -f $stopwatch.Elapsed.TotalSeconds
+$ok = ($rc1 -eq 0) -and ($rc2 -eq 0) -and (Test-Path -LiteralPath $pdf)
+
+if ($ok) {
+  Write-Host "OK  -> $pdf (in $elapsed)"
   if ($FrameLabel.Trim().Length -gt 0) {
     Write-Host "Previewed frame label '$FrameLabel' from $Source"
   } else {
     Write-Host "Previewed source $Source"
   }
 } else {
-  Write-Host "FAIL: preview build did not complete cleanly (pdflatex exit $exitCode)."
+  Write-Host "FAIL: preview build failed after $elapsed (pass1=$rc1, pass2=$rc2)."
 }
 
-$log = "$Job.log"
 if (Test-Path -LiteralPath $log) {
   $lines = Get-Content -LiteralPath $log
-  $fatal = $lines | Select-String -Pattern '^!'
+  $fatal   = $lines | Select-String -Pattern '^!'
   $missing = $lines | Select-String -Pattern 'LaTeX Warning: File .* not found'
-  if ($fatal) { Write-Host "`n-- errors --"; $fatal | ForEach-Object { $_.Line } }
+  if ($fatal)   { Write-Host "`n-- errors --";        $fatal   | Select-Object -First 10 | ForEach-Object { $_.Line } }
   if ($missing) { Write-Host "`n-- missing files --"; $missing | Select-Object -First 10 | ForEach-Object { $_.Line } }
   if (-not $fatal -and -not $missing) { Write-Host "No fatal errors or missing files in the preview log." }
 }
 
-if ($Open -and (Test-Path -LiteralPath $pdf)) {
-  explorer $pdf
+if ($Open -and $ok) {
+  & explorer $pdf
 }
 
-if (-not ((Test-Path -LiteralPath $pdf) -and ($exitCode -eq 0))) {
-  exit 1
-}
+if (-not $ok) { exit 1 }

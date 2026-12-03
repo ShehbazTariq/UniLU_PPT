@@ -1,25 +1,26 @@
-% ── Example section: bullet-list content slides with subsections ─────────
+% ── Example section: standard claim slides with subsections ──────────────
 \section{Introduction}
 
 \subsection{Motivation}
-\begin{frame}{Slide title goes here}
-This is an example content slide --- use it as a starting point\framecite{Source: example footer citation, 2026}. The section
-name appears top-left, the slide number appears as an inset counter top-right, and the
-uni.lu / SnT logos along the bottom.
-\vspace{1em}
+\begin{frame}{Institutional Beamer decks stay crisp when layout stays disciplined}
 \begin{itemize}[<+->]
-  \item First key point of the talk
-  \item Second key point, with a little more detail
-  \item Third key point
+  \widesep
+  \item Every content frame leads with a \textcolor{accentblue}{sentence-style action title} stating the takeaway.\framecite{Tariq, 2026. UniLU/SnT Academic Beamer Template}
+  \item Section cards and top-left labels keep navigation clear without adding on-slide chrome.
+  \item Hard header and footer safe bands protect the uni.lu and SnT logos on every slide.
 \end{itemize}
+\begin{compactblock}{Design constraint}
+Preserve the institutional geometry and typography; spend authoring effort on the scientific argument.
+\end{compactblock}
+\notes{Open by explaining the template contract; point out the clean header counter and bottom logo safe band.}
 \end{frame}
 
 \subsection{Key contributions}
-\begin{frame}{Another slide in the same section}
-Each \texttt{\textbackslash subsection} can structure the source file without
-adding visible navigation clutter\framecite{Source: example contribution note}.
+\begin{frame}{Sectionized sources separate styling from talk-specific arguments}
 \begin{itemize}[<+->]
-  \item Contribution one
-  \item Contribution two
+  \widesep
+  \item \texttt{beamerthemeblei.sty} owns shared colours, typography, headers, and callout cards.
+  \item \texttt{Sections/01\_metadata.tex} controls cover and closing metadata from one file.
+  \item Replace \texttt{Sections/03}--\texttt{07} freely for each new presentation.
 \end{itemize}
 \end{frame}

@@ -1,160 +1,496 @@
-% \usetheme{blei}
+% beamerthemeblei.sty — UniLU / SnT Academic Beamer Theme
 %
-% A custom Beamer theme based on David Blei's tutorial on variational inference.
-% See https://tex.stackexchange.com/a/214081/193011 for how the Beamer
-% packaging works.
+% Clean, fast Beamer theme for University of Luxembourg / SnT presentations,
+% extended from mvsoom/beamerthemeblei.
+%
+% Theme options:
+%   \usetheme{blei}                % default: Montserrat sans + standard LaTeX math
+%   \usetheme[serif]{blei}         % optional: Charter serif body + Montserrat titles
+%   \usetheme[biblatex]{blei}      % optional: load biblatex/biber & \insertreferences
+%   \usetheme[nosectioncards]{blei}% optional: suppress automatic \AtBeginSection cards
 
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeblei}[2026/12/03 UniLU/SnT Academic Beamer Theme]
+
+% ── Theme options ──────────────────────────────────────────────────────────
+\newif\ifunilu@serif\unilu@seriffalse
+\newif\ifunilu@biblatex\unilu@biblatexfalse
+\newif\ifunilu@sectioncards\unilu@sectioncardstrue
+\newif\ifunilu@hasagenda\unilu@hasagendafalse
+
+\DeclareOptionBeamer{serif}{\unilu@seriftrue}
+\DeclareOptionBeamer{biblatex}{\unilu@biblatextrue}
+\DeclareOptionBeamer{nosectioncards}{\unilu@sectioncardsfalse}
+\ProcessOptionsBeamer
+
+% ── Core packages (minimal & fast) ─────────────────────────────────────────
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,fit,positioning}
+\RequirePackage{ragged2e}
+\RequirePackage{booktabs}
+\RequirePackage{url}
 
 \usetheme{default}
-\usecolortheme[named=black]{structure}
 \useinnertheme{rectangles}
 
-%%%%%%%%%
-% Outer %
-%%%%%%%%%
+% ── Institutional colour tokens ────────────────────────────────────────────
+\definecolor{navybg}{HTML}{1d2c44}      % dark navy cover/closing background
+\definecolor{titlenavy}{HTML}{1d2c44}   % primary headings & accents
+\definecolor{periwinkle}{HTML}{b0bcd2}  % cover/closing side panel
+\definecolor{accentred}{HTML}{cc4040}   % red highlight / divider accent
+\definecolor{accentblue}{HTML}{5b90cc}  % blue highlight / links / citations
+\definecolor{textdim}{HTML}{b8c4d0}     % muted text on dark navy slides
+\definecolor{sectiongrey}{HTML}{8a93a3} % top-left section label & footer cites
+\definecolor{arcgrey}{HTML}{c9cedb}     % subtle hairlines & borders
+\definecolor{ink}{HTML}{18202a}         % primary body ink on light slides
+\definecolor{softbg}{HTML}{f4f6f8}      % callout / subtle panel surface
+\definecolor{linkedinblue}{HTML}{0a66c2}% LinkedIn QR card accent
+\definecolor{mplblue}{HTML}{1f77b4}     % Matplotlib/plot blue
+\definecolor{mplorange}{HTML}{ff7f0e}   % Matplotlib/plot orange
 
-\setbeamertemplate{headline}{}
+\usecolortheme[named=titlenavy]{structure}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=textdim}
+\setbeamercolor{frametitle}{fg=titlenavy}
+\setbeamercolor{alerted text}{fg=accentred}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=titlenavy,
+  urlcolor=accentblue,
+  citecolor=accentblue,
+}
+
+% ── Typography ─────────────────────────────────────────────────────────────
+% Default: Montserrat sans-serif for crisp, modern slides, while keeping
+% standard LaTeX math fonts intact for publication-grade equations.
+\IfFileExists{zi4.sty}{\RequirePackage[scaled=0.90]{zi4}}{}
+\IfFileExists{montserrat.sty}{%
+  \ifunilu@serif
+    \RequirePackage{charter}
+    \RequirePackage[tabular,lining,scale=0.88]{montserrat}
+    \usefonttheme{serif}
+  \else
+    \RequirePackage[defaultfam,tabular,lining,scale=0.88]{montserrat}
+    \usefonttheme[onlymath]{serif}
+  \fi
+  % montserrat sets \mddefault=regular, which monospace families do not define;
+  % force standard m/b series inside \ttfamily so code & speclist emit 0 font warnings.
+  \DeclareRobustCommand{\ttfamily}{%
+    \not@math@alphabet\ttfamily\mathtt
+    \fontfamily\ttdefault\fontseries{m}\selectfont
+  }%
+}{%
+  \RequirePackage{lmodern}
+  \usefonttheme[onlymath]{serif}
+}
+\urlstyle{same}
+
+\setbeamerfont{title}{size=\LARGE,series=\bfseries,family=\sffamily}
+\setbeamerfont{subtitle}{size=\normalsize,series=\mdseries,family=\sffamily}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries,family=\sffamily}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\small}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\footnotesize}
+
+% ── Safe figure wrapper & cached institutional assets ──────────────────────
+\let\unilu@orig@includegraphics\includegraphics
+\newcommand{\missingfigure}[1]{%
+  \fbox{\parbox[c][2.1cm][c]{4.8cm}{\centering\scriptsize\color{sectiongrey}%
+    Missing figure\\\texttt{\detokenize{#1}}}}%
+}
+\renewcommand{\includegraphics}[2][]{%
+  \IfFileExists{#2}{\unilu@orig@includegraphics[#1]{#2}}{\missingfigure{#2}}%
+}
+\newcommand{\pgffigure}[2]{%
+  \IfFileExists{img/#1}{\scalebox{#2}{\input{img/#1}}}{\scalebox{#2}{\missingfigure{img/#1}}}%
+}
+
+% Cache recurring raster assets once per compile (major pdflatex speedup)
+\newsavebox{\unilu@box@unilushort}
+\newsavebox{\unilu@box@sntlogo}
+\newsavebox{\unilu@box@outlinebg}
+\newsavebox{\unilu@box@secdots}
+
+\AtBeginDocument{%
+  \sbox{\unilu@box@unilushort}{%
+    \includegraphics[height=0.052\paperheight]{Assets/UniLu_short.png}}%
+  \sbox{\unilu@box@sntlogo}{%
+    \includegraphics[height=0.048\paperheight]{Assets/SnT_logo.png}}%
+  \sbox{\unilu@box@outlinebg}{%
+    \includegraphics[width=\paperwidth,height=\paperheight]{Assets/outline_bg.png}}%
+  \sbox{\unilu@box@secdots}{%
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \foreach \ix in {0,...,7} {
+        \foreach \iy in {0,...,4} {
+          \fill[titlenavy!26] (\ix*2.2,-\iy*2.2) circle[radius=0.38pt];
+        }
+      }
+    \end{tikzpicture}}%
+}
+
+% ── Margins & outer chrome ─────────────────────────────────────────────────
+\setbeamersize{text margin left=0.055\paperwidth,text margin right=0.055\paperwidth}
 \setbeamertemplate{navigation symbols}{}
 
-\setbeamertemplate{footline}{
-  \hfill%
-  \usebeamercolor[fg]{page number in head/foot}%
-  \usebeamerfont{page number in head/foot}%
-  \setbeamertemplate{page number in head/foot}[framenumber]%
-  \usebeamertemplate*{page number in head/foot}\kern1em\vskip3pt%
+\setbeamertemplate{frametitle}{%
+  \vspace{1.20em}%
+  {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\raggedright\insertframetitle\par}%
+  \vspace{0.28em}%
 }
 
-\setbeamersize{text margin left=1.6em,text margin right=1.6em}
-
-% https://tex.stackexchange.com/a/109984/193011
-\setbeamertemplate{frametitle}{
-    \vspace{1.1em}
-    \insertframetitle
-    \vspace{.2em}
+\setbeamertemplate{headline}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Top-left current section label (clickable to section card or outline)
+    \node[anchor=north west, text=sectiongrey, font=\sffamily\scriptsize]
+      at ([xshift=0.055\paperwidth, yshift=-0.28cm]current page.north west)
+      {\ifnum\value{section}>0%
+         \ifunilu@sectioncards
+           \hyperlink{sec\thesection}{\textcolor{sectiongrey}{\secname}}%
+         \else
+           \ifunilu@hasagenda
+             \hyperlink{agenda}{\textcolor{sectiongrey}{\secname}}%
+           \else
+             \secname
+           \fi
+         \fi
+       \else
+         \secname
+       \fi};
+    % Top-right quiet frame counter with short subtle underline
+    \node[anchor=north east, text=titlenavy, font=\sffamily\bfseries\scriptsize]
+      at ([xshift=-0.055\paperwidth, yshift=-0.27cm]current page.north east)
+      {\insertframenumber/\inserttotalframenumber};
+    \draw[arcgrey, line width=0.65pt, line cap=round]
+      ([xshift=-0.055\paperwidth, yshift=-0.56cm]current page.north east)
+      -- ++(-0.56cm,0);
+  \end{tikzpicture}%
 }
 
-\setbeamertemplate{sections/subsections in toc}[default]
-
-% https://tex.stackexchange.com/a/136995/193011
-%\AtBeginSection{%
-%\begin{frame}{Outline}
-%\tableofcontents[currentsection,hideallsubsections]
-%\overlay<2>{\usebeamerfont{section title}\insertsection\par}
-%\end{frame}
-%}
-
-% https://tex.stackexchange.com/a/354412/193011
-\newcommand{\mypause}[1][+]{\onslide<#1>}
-\AtBeginSection{%
-\begin{frame}<\value{section}>{Outline}
-        \setbeamercovered{%
-           still covered={\opaqueness<1->{100}},
-           again covered={\opaqueness<1->{20}}
-        }
-        \let\pause\mypause
-        \tableofcontents[pausesections]
-	\overlay<0>{\usebeamerfont{section title}\insertsection\par} % hide
-\end{frame}
-\begin{frame}<\value{section}>[noframenumbering]{Outline}
-        \setbeamercovered{%
-           still covered={\opaqueness<1->{100}},
-           again covered={\opaqueness<1->{20}}
-        }
-        \let\pause\mypause
-        \tableofcontents[pausesections]
-	\overlay<\value{section}>{\usebeamerfont{section title}\insertsection\par} % show
-\end{frame}
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{%
+    \hspace*{0.032\paperwidth}%
+    \raisebox{0pt}{\usebox{\unilu@box@unilushort}}%
+    \hfil
+    \raisebox{0pt}{\usebox{\unilu@box@sntlogo}}%
+    \hspace*{0.032\paperwidth}%
+  }%
+  \vspace*{0.024\paperheight}%
 }
 
+% ── Lists & spacing ────────────────────────────────────────────────────────
+\setbeamertemplate{itemize item}{\raisebox{0.18ex}{\scalebox{0.62}{$\textcolor{titlenavy}{\blacksquare}$}}}
+\setbeamertemplate{itemize subitem}{\textcolor{accentblue}{\bfseries--}}
+\setbeamertemplate{itemize subsubitem}{\textcolor{sectiongrey}{\textbullet}}
+\setbeamertemplate{enumerate item}{\sffamily\bfseries\footnotesize\textcolor{titlenavy}{\insertenumlabel.}}
+\setbeamertemplate{enumerate subitem}{\sffamily\footnotesize\textcolor{accentblue}{\insertsubenumlabel)}}
+
+\newcommand{\widesep}{\addtolength{\itemsep}{8pt}}
+
+% ── Modern UniLU callout cards, takeaway strip, and spec list ──────────────
+\setbeamertemplate{blocks}[default]
+\setbeamercolor{block title}{bg=softbg,fg=titlenavy}
+\setbeamercolor{block body}{bg=softbg,fg=ink}
+\setbeamerfont{block title}{size=\small,series=\bfseries,family=\sffamily}
+
+% Clean modern block (flat soft surface + crisp navy top accent bar; overlay-safe)
+\setbeamertemplate{block begin}{%
+  \par\vskip\medskipamount%
+  \noindent\textcolor{titlenavy}{\rule{\linewidth}{1.6pt}}\par\nointerlineskip%
+  \begin{beamercolorbox}[colsep*=0.55em,sep=0.15em,vmode]{block title}%
+    \usebeamerfont{block title}\insertblocktitle%
+  \end{beamercolorbox}%
+  \nointerlineskip%
+  \begin{beamercolorbox}[colsep*=0.55em,sep=0.25em,vmode]{block body}%
+    \vspace{-0.35em}%
+    \small\RaggedRight\emergencystretch=1.5em%
+}
+\setbeamertemplate{block end}{%
+  \end{beamercolorbox}\vskip\smallskipamount%
+}
+
+% Compact left-accent callout (matches UniLU_MD <CompactBlock>)
+\newsavebox{\unilu@cb@box}
+\newcommand{\unilu@cb@accent}{titlenavy}
+\newcommand{\unilu@cb@title}{}
+
+\newenvironment{compactblock}[2][titlenavy]{%
+  \def\unilu@cb@accent{#1}%
+  \def\unilu@cb@title{#2}%
+  \begin{lrbox}{\unilu@cb@box}%
+    \begin{minipage}{\dimexpr\linewidth-1.45em-3pt\relax}%
+      \RaggedRight\emergencystretch=1.5em%
+      {\sffamily\bfseries\footnotesize\textcolor{\unilu@cb@accent}{\unilu@cb@title}\par}%
+      \vspace{0.22em}%
+      \footnotesize\color{ink}%
+}{%
+    \end{minipage}%
+  \end{lrbox}%
+  \par\vspace{0.35em}%
+  \noindent\begin{tikzpicture}[baseline=(card.north)]
+    \node[inner xsep=0.58em, inner ysep=0.48em, fill=softbg,
+          rounded corners=2pt, anchor=north west] (card) {\usebox{\unilu@cb@box}};
+    \draw[\unilu@cb@accent, line width=2.6pt]
+      (card.north west) -- (card.south west);
+  \end{tikzpicture}\par\vspace{0.2em}%
+}
+
+\newenvironment{alertcallout}[1]{%
+  \begin{compactblock}[accentred]{#1}%
+}{%
+  \end{compactblock}%
+}
+
+% Bottom takeaway strip (matches UniLU_MD .unilu-takeaway)
+\newcommand{\takeaway}[1]{%
+  \par\vspace{0.55em}%
+  \noindent\textcolor{accentred}{\rule{\linewidth}{1.1pt}}\par%
+  \vspace{0.32em}%
+  {\noindent\sffamily\bfseries\small\textcolor{titlenavy}{#1}\par}%
+}
+
+% Clean key-value specification list (matches UniLU_MD .unilu-spec-list)
+\newenvironment{speclist}{%
+  \par\vspace{0.25em}%
+  \renewcommand{\arraystretch}{1.35}%
+  \noindent\begin{tabular}{@{}p{0.52\linewidth}@{\hspace{0.04\linewidth}}>{\RaggedLeft\arraybackslash\ttfamily\fontseries{b}\selectfont\footnotesize\color{titlenavy}}p{0.42\linewidth}@{}}%
+}{%
+  \end{tabular}\par\vspace{0.25em}%
+}
+\newcommand{\specitem}[2]{{\small\color{ink}#1} & #2 \\\arrayrulecolor{arcgrey}\hline}
+
+% Subtle boxed equation / grey highlight box
 \newcommand{\greybox}[2][\textwidth]{%
- \setbeamercolor{coloredboxstuff}{bg=gray!9}
- \begin{beamercolorbox}[center,sep=1em,wd=#1]{coloredboxstuff}
- #2
- \end{beamercolorbox}
+  \setbeamercolor{coloredboxstuff}{bg=softbg,fg=ink}%
+  \begin{beamercolorbox}[center,sep=0.9em,wd=#1]{coloredboxstuff}%
+    #2%
+  \end{beamercolorbox}%
 }
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%
-% \overlay{Example text} %
-%%%%%%%%%%%%%%%%%%%%%%%%%%
-\usepackage{tikz}
-
-% https://tex.stackexchange.com/a/208635/193011
 \newcommand<>{\overlay}[2][]{%
   \tikz[overlay, remember picture]{%
-    \filldraw#3[white,opacity=0.8](current page.north west) rectangle (current page.south east);
-    \node#3[anchor=center] at (current page.center) {\greybox[\paperwidth]{#2}};
+    \filldraw#3[white,opacity=0.82](current page.north west) rectangle (current page.south east);%
+    \node#3[anchor=center] at (current page.center) {\greybox[\paperwidth]{#2}};%
   }%
 }
 
-%%%%%%%%
-% Font %
-%%%%%%%%
+% ── Citations (safe footer band between UniLU & SnT logos) ─────────────────
+\newcommand{\citelink}[2]{\href{#1}{\small\color{sectiongrey}[#2]}}
+\newcommand{\citehere}[1]{\textsuperscript{\scriptsize\bfseries\textcolor{accentblue}{#1}}}
+\newcommand{\deckcite}[1]{\textsuperscript{\fontsize{5.5}{6}\selectfont\bfseries\textcolor{accentblue}{#1}}}
 
-% Keep the theme's serif text face without replacing LaTeX's standard math
-% alphabets. The previous mathdesign setup changed \mathcal, \mathrm, and
-% related symbols, which made equations look non-standard in technical decks.
-\usepackage{charter}
-\usefonttheme{serif} % default family is serif
+% Unnumbered provenance footer (native UniLU_PPT style)
+\NewDocumentCommand{\slidecite}{O{1} m}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \def\unilu@citeshift{0.022}%
+    \ifnum#1=2\def\unilu@citeshift{0.040}\fi%
+    \ifnum#1=3\def\unilu@citeshift{0.058}\fi%
+    \ifnum#1=4\def\unilu@citeshift{0.076}\fi%
+    \node[anchor=south, text=sectiongrey, font=\sffamily\fontsize{5.2}{6.0}\selectfont,
+          align=center, text width=0.64\paperwidth]
+      at ([yshift=\unilu@citeshift\paperheight]current page.south)
+      {#2};
+  \end{tikzpicture}%
+}
+\NewDocumentCommand{\framecite}{O{1} m}{\slidecite[#1]{#2}}
 
-\setbeamerfont{title}{series=\bfseries,parent=structure}
-\setbeamerfont{subtitle}{series=\mdseries} % Normal-weight text
-\setbeamerfont{frametitle}{size=\large,series=\bfseries,parent=structure}
+% Numbered footer entry aligned beside the UniLU logo (UniLU_MD parity)
+\NewDocumentCommand{\slidefootcite}{O{1} m m}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \def\unilu@fcshift{0.022}%
+    \ifnum#1=2\def\unilu@fcshift{0.040}\fi%
+    \ifnum#1=3\def\unilu@fcshift{0.058}\fi%
+    \ifnum#1=4\def\unilu@fcshift{0.076}\fi%
+    \node[anchor=south west, text=sectiongrey, font=\sffamily\fontsize{5.2}{6.0}\selectfont,
+          align=left, text width=0.66\paperwidth, inner sep=0pt]
+      at ([xshift=0.165\paperwidth, yshift=\unilu@fcshift\paperheight]current page.south west)
+      {\textsuperscript{\bfseries\textcolor{accentblue}{#2}}\,#3};
+  \end{tikzpicture}%
+}
 
-\setbeamerfont{alerted text}{series=\bfseries,parent=structure}
-\setbeamercolor{alerted text}{fg=black} % The default is nice too
+% ── Table of contents & Outline (Presentation Map) ─────────────────────────
+\setbeamercolor{section in toc}{fg=titlenavy}
+\setbeamercolor{section in toc shaded}{fg=titlenavy!60!white}
+\setbeamercolor{subsection in toc}{fg=ink}
+\setbeamercolor{subsection in toc shaded}{fg=sectiongrey}
+\setbeamerfont{section in toc}{size=\normalsize,series=\bfseries,family=\sffamily}
+\setbeamerfont{subsection in toc}{size=\footnotesize,family=\sffamily}
 
-\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
-\setbeamerfont{itemize/enumerate subsubbody}{size=\normalsize}
+\setbeamertemplate{section in toc}{%
+  \leavevmode%
+  \parbox{\linewidth}{%
+    \vspace{0.32em}%
+    \makebox[2.1em][l]{\sffamily\bfseries\color{accentred}%
+      \ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber}%
+    {\sffamily\bfseries\color{titlenavy}\inserttocsection}%
+    \par\vspace{0.35em}%
+    {\color{arcgrey}\hrule height 0.5pt}%
+  }\par%
+}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%
-% itemize and enumerate %
-%%%%%%%%%%%%%%%%%%%%%%%%%
+\setbeamertemplate{subsection in toc}{%
+  \leavevmode%
+  \hbox{%
+    \textcolor{accentblue}{\raisebox{0.18ex}{\tiny$\blacksquare$}}%
+    \hspace{0.55em}%
+    \textcolor{ink}{\inserttocsubsection}%
+  }\par%
+}
 
-% https://tex.stackexchange.com/a/432377/193011
-\setbeamertemplate{itemize item}{\scriptsize$\textcolor{lightgray}{\blacksquare}$}
-\setbeamertemplate{itemize subitem}{\scriptsize$-$}
-\setbeamertemplate{itemize subsubitem}{}
+\newcommand{\agendaslide}{%
+  \unilu@hasagendatrue
+  \begin{frame}[plain,noframenumbering,t]
+    \hypertarget{agenda}{}%
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[anchor=center, inner sep=0pt]
+        at (current page.center) {\usebox{\unilu@box@outlinebg}};
+      \fill[titlenavy, opacity=0.025]
+        (current page.south west) rectangle (current page.north east);
+      % Left title column + vertical red accent rule
+      \node[anchor=north west, text=accentred, font=\sffamily\bfseries\scriptsize]
+        at ([xshift=0.065\paperwidth, yshift=-0.125\paperheight]current page.north west)
+        {PRESENTATION MAP};
+      \node[anchor=north west, text=titlenavy, font=\sffamily\bfseries\fontsize{22}{24}\selectfont]
+        at ([xshift=0.065\paperwidth, yshift=-0.175\paperheight]current page.north west)
+        {Outline};
+      \draw[accentred, line width=0.9pt]
+        ([xshift=0.225\paperwidth, yshift=-0.195\paperheight]current page.north west)
+        -- ([xshift=0.225\paperwidth, yshift=-0.680\paperheight]current page.north west);
+      % Footer logos
+      \node[anchor=south west, inner sep=0pt]
+        at ([xshift=0.032\paperwidth, yshift=0.024\paperheight]current page.south west)
+        {\usebox{\unilu@box@unilushort}};
+      \node[anchor=south east, inner sep=0pt]
+        at ([xshift=-0.032\paperwidth, yshift=0.024\paperheight]current page.south east)
+        {\usebox{\unilu@box@sntlogo}};
+    \end{tikzpicture}
+    \vspace*{0.075\paperheight}
+    \hspace*{0.215\paperwidth}%
+    \begin{minipage}[t]{0.66\paperwidth}
+      \tableofcontents[hideallsubsections]
+    \end{minipage}
+  \end{frame}%
+}
 
-\setbeamertemplate{enumerate item}{\footnotesize\insertenumlabel.}
+% ── Automatic section divider cards (dynamically anchored: zero overlap) ───
+\newcommand{\sectionnumberdisplay}{\ifnum\value{section}<10 0\fi\thesection}
 
-\newcommand{\widesep}{\addtolength{\itemsep}{10pt}}
+\AtBeginSection[]{%
+  \ifunilu@sectioncards
+  {%
+  \begin{frame}[plain,noframenumbering,t]
+    \hypertarget{sec\arabic{section}}{}%
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[anchor=center, inner sep=0pt]
+        at (current page.center) {\usebox{\unilu@box@outlinebg}};
+      \fill[titlenavy, opacity=0.025]
+        (current page.south west) rectangle (current page.north east);
+      % Cached lightweight dot accents
+      \node[anchor=north west, inner sep=0pt]
+        at ([xshift=0.045\paperwidth, yshift=-0.075\paperheight]current page.north west)
+        {\usebox{\unilu@box@secdots}};
+      \node[anchor=south east, inner sep=0pt]
+        at ([xshift=-0.045\paperwidth, yshift=0.28\paperheight]current page.south east)
+        {\usebox{\unilu@box@secdots}};
+      % Section number badge
+      \fill[accentblue!16]
+        ([xshift=0.155\paperwidth, yshift=-0.470\paperheight]current page.north west)
+        circle[radius=0.088\paperwidth];
+      \fill[titlenavy]
+        ([xshift=0.155\paperwidth, yshift=-0.470\paperheight]current page.north west)
+        circle[radius=0.068\paperwidth];
+      \node[anchor=center, text=white, font=\sffamily\bfseries\fontsize{30}{32}\selectfont]
+        at ([xshift=0.155\paperwidth, yshift=-0.470\paperheight]current page.north west)
+        {\sectionnumberdisplay};
+      % Dynamically anchored title -> red rule -> subsections (never collides)
+      \node[anchor=north west, text=titlenavy, font=\sffamily\bfseries\Large,
+            text width=0.63\paperwidth, align=left, inner sep=0pt] (secTitle)
+        at ([xshift=0.275\paperwidth, yshift=-0.345\paperheight]current page.north west)
+        {\MakeUppercase{\secname}};
+      \draw[accentred, line width=1.15pt, line cap=round]
+        ([yshift=-0.22cm]secTitle.south west) -- ++(0.18\paperwidth,0);
+      \node[anchor=north west, inner sep=0pt]
+        at ([yshift=-0.42cm]secTitle.south west)
+        {%
+          \begin{minipage}{0.56\paperwidth}
+            \footnotesize\setlength{\parskip}{0.22em}%
+            \tableofcontents[currentsection,sectionstyle=hide,subsectionstyle=show/show/hide]
+          \end{minipage}
+        };
+      % Footer logos
+      \node[anchor=south west, inner sep=0pt]
+        at ([xshift=0.032\paperwidth, yshift=0.024\paperheight]current page.south west)
+        {\usebox{\unilu@box@unilushort}};
+      \node[anchor=south east, inner sep=0pt]
+        at ([xshift=-0.032\paperwidth, yshift=0.024\paperheight]current page.south east)
+        {\usebox{\unilu@box@sntlogo}};
+    \end{tikzpicture}
+  \end{frame}
+  }%
+  \fi
+}
 
-%%%%%%%%%%%%%
-% Citations %
-%%%%%%%%%%%%%
+% ── Reusable Thank-You slide macro (matches UniLU_MD thankyou layout) ──────
+\NewDocumentCommand{\thankyouslide}{O{Thank you} m}{%
+  \begin{frame}[plain,noframenumbering,t]
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[navybg] (current page.south west) rectangle (current page.north east);
+      \begin{scope}[shift={(current page.south west)},
+                    x=0.0625\paperwidth, y=0.1111111\paperheight]
+        \draw[accentred, line width=1.4pt, line cap=round]
+          (5.30, 9.0) -- (5.30, 3.65)
+          arc[start angle=0, end angle=-90, radius=1.35] -- (2.5, 2.30);
+        \draw[white!75!periwinkle, line width=0.9pt, line cap=round]
+          (4.70, 9.0) -- (4.70, 3.30)
+          arc[start angle=0, end angle=-90, radius=1.55] -- (0.6, 1.75);
+        \fill[periwinkle]
+          (4.15, 9.3) -- (-0.4, 9.3) -- (-0.4, 1.75) -- (2.85, 1.75)
+          arc[start angle=270, end angle=360, radius=1.30] -- cycle;
+      \end{scope}
+      \node[anchor=north west, inner sep=0pt]
+        at ([xshift=0.400\paperwidth, yshift=-0.095\paperheight]current page.north west)
+        {\includegraphics[height=0.082\paperheight]{Assets/UniLu_White.png}};
+      \draw[periwinkle, line width=2.2pt, line cap=round]
+        ([xshift=0.400\paperwidth, yshift=-0.275\paperheight]current page.north west)
+        -- ([xshift=0.555\paperwidth, yshift=-0.275\paperheight]current page.north west);
+      \node[anchor=north west, font=\sffamily\fontsize{34}{38}\selectfont, text=white, inner sep=0pt]
+        at ([xshift=0.400\paperwidth, yshift=-0.335\paperheight]current page.north west)
+        {#1};
+      \node[anchor=north west, text width=0.46\paperwidth, align=left,
+            font=\sffamily\large, text=textdim, inner sep=0pt]
+        at ([xshift=0.400\paperwidth, yshift=-0.495\paperheight]current page.north west)
+        {#2};
+    \end{tikzpicture}
+  \end{frame}%
+}
 
+% ── Optional BibLaTeX support (opt-in via \usetheme[biblatex]{blei}) ───────
 \setbeamertemplate{bibliography item}{}
-
-% https://tex.stackexchange.com/a/291302/193011
-\usepackage[style=authoryear,backend=biber,maxbibnames=6,maxcitenames=2,mincitenames=1,uniquelist=false,doi=false,isbn=false,url=false,eprint=false,date=year]{biblatex}
-
-% https://tex.stackexchange.com/a/121671/193011
-\AtEveryBibitem{%
-  \clearlist{language}%
-}
-
-% https://tex.stackexchange.com/a/57341/193011
-%\renewcommand*{\bibfont}{\scriptsize}
-
-% https://tex.stackexchange.com/a/352117/193011
-\DefineBibliographyStrings{english}{%
-  andothers = {\!+}
-}
-
-% https://tex.stackexchange.com/a/351387/193011
-\newcommand\mkbibcolor[2]{{\small\textcolor{#1}{\hypersetup{citecolor=#1}[#2]}}}
-\DeclareCiteCommand{\cite}[\mkbibcolor{gray}]
-  {\usebibmacro{prenote}}%
-  {\usebibmacro{citeindex}%
-   \usebibmacro{cite}}
-  {\multicitedelim}
-  {\usebibmacro{postnote}}
-
-\newcommand{\insertreferences}{%
-\begin{frame}[plain,t,noframenumbering,allowframebreaks]{References}
-% https://tex.stackexchange.com/a/351072/193011
-\printbibliography[heading=none]
-\end{frame}
-}
+\ifunilu@biblatex
+  \RequirePackage[style=authoryear,backend=biber,maxbibnames=6,maxcitenames=2,
+    mincitenames=1,uniquelist=false,doi=false,isbn=false,url=false,
+    eprint=false,date=year]{biblatex}
+  \AtEveryBibitem{\clearlist{language}}
+  \DefineBibliographyStrings{english}{andothers = {\!+}}
+  \newcommand\mkbibcolor[2]{{\small\textcolor{#1}{\hypersetup{citecolor=#1}[#2]}}}
+  \DeclareCiteCommand{\cite}[\mkbibcolor{sectiongrey}]
+    {\usebibmacro{prenote}}{\usebibmacro{citeindex}\usebibmacro{cite}}
+    {\multicitedelim}{\usebibmacro{postnote}}
+  \newcommand{\insertreferences}{%
+    \begin{frame}[plain,t,noframenumbering,allowframebreaks]{References}
+      \printbibliography[heading=none]
+    \end{frame}%
+  }
+\else
+  \newcommand{\insertreferences}{%
+    \begin{frame}[plain,t,noframenumbering]{References}
+      \footnotesize\color{sectiongrey}%
+      Enable \texttt{\textbackslash usetheme[biblatex]\{blei\}} and add \texttt{\textbackslash addbibresource\{library.bib\}} to print an automatic bibliography, or use \texttt{Sections/08\_references.tex}.
+    \end{frame}%
+  }
+\fi

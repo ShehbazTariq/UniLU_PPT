@@ -1,15 +1,20 @@
-% ── Example section: equations and a highlight block ─────────────────────
+% ── Example section: equations and callout hierarchy ─────────────────────
 \section{Equations}
 
-\begin{frame}{Equations and highlights}
-An example display equation\framecite{Source: example equation notation}:
+\subsection{Standard mathematical notation}
+\begin{frame}{Standard LaTeX math stays crisp alongside sans-serif slide text}
 \[
-  \mathcal{F} = \tfrac{1}{2}\bigl(1 + \langle\psi|\rho|\psi\rangle\bigr).
+  \rho_{t+1} = \mathcal{E}_{u_t}(\rho_t),
+  \qquad
+  y_t = \Tr(O\,\rho_t),
+  \qquad
+  \ket{\psi} = \sum_x \alpha_x \ket{x}.
 \]
-\vspace{0.4em}
-
-\begin{block}{Key idea}
-Use a block to highlight a definition, a result, or the main takeaway of the
-slide.
-\end{block}
+\begin{itemize}[<+->]
+  \item Lightweight preamble macros provide \texttt{\textbackslash ket}, \texttt{\textbackslash bra}, \texttt{\textbackslash Tr}, and \texttt{\textbackslash norm} with minimal compile cost.
+  \item Keep one primary equation visible and move lengthy algebra into \texttt{\textbackslash notes\{...\}} or backup frames.
+\end{itemize}
+\begin{alertcallout}{Notation boundary}
+Define every symbol near first use and keep notation consistent with the source manuscript.
+\end{alertcallout}
 \end{frame}

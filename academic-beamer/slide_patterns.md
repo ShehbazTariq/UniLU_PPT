@@ -232,27 +232,24 @@ Use backup frames for derivations, extra plots, robustness checks, and anticipat
 
 Keep backup frames organized and title them clearly.
 
-## 11. Compile Pattern
+## 11. Compile & Audit Pattern
 
-Build with the helper (closes Adobe, runs two passes, reports):
-
-```powershell
-pwsh academic-beamer/scripts/build.ps1
-```
-
-Windows fallback when `pwsh` is not available:
+Build cleanly into `build/example.pdf` with the helper (closes locking viewers, runs two passes with `-halt-on-error`, reports timing and log issues):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File academic-beamer/scripts/build.ps1
 ```
 
-Manual equivalent — **two passes** are mandatory (title/closing use TikZ
-`remember picture`; nav/hyperlinks also need a second pass):
+Run the deterministic quality gate and render a contact sheet for visual review:
 
 ```powershell
-Set-Location -LiteralPath '<path-to-UniLU_PPT>'   # -LiteralPath: path has [brackets]
-pdflatex -interaction=nonstopmode example.tex ; pdflatex -interaction=nonstopmode example.tex
+python academic-beamer/scripts/deck_audit.py example.tex --check-build --render-dir build/rendered
 ```
 
-Open `example.pdf` after compiling. Visually check edited frames and click
-section/subsection navigation links after any section-card or TOC change.
+For fast single-section or single-frame layout checks while drafting:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File academic-beamer/scripts/preview.ps1 -Source Sections/03_motivation_and_model.tex
+```
+
+Visually inspect rendered slides and confirm section/subsection hyperlinks work after TOC or section-card edits.

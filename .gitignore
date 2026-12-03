@@ -1,5 +1,5 @@
-# LaTeX build artifacts
-# (compiled deck is a build artifact, not source; preview lives in preview/)
+# LaTeX build output & auxiliary artifacts
+build/
 example.pdf
 _preview.*
 *.aux
@@ -18,21 +18,18 @@ _preview.*
 *.run.xml
 *.xdv
 tikz/
+
+# Python / test caches
 __pycache__/
 *.pyc
 .pytest_cache/
 .mypy_cache/
 academic-beamer/local.config.yaml
 
-# Orphaned / unused assets (not referenced in any .tex file)
-Assets/Email.png
-Assets/Email_clean.png
-Assets/UniLu - short.png
-Assets/UniLu.png
-
-# Per-talk output — never commit compiled slides or generated figures here
+# Per-talk local scratch & generated QA output
 output/
 figures/
 content/
 _rendered_example/
 deck-audit/
+tikz-qa/

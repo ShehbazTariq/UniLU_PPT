@@ -1,14 +1,14 @@
-% ── Example section: summary ─────────────────────────────────────────────
+% ── Example section: summary and closing transition ──────────────────────
 \section{Summary}
 
-\begin{frame}{A concise summary leaves three durable takeaways}
-\begin{itemize}[<+->]
-  \item Recap of the first key point
-  \item Recap of the second key point
-  \item Closing remark or call to action\framecite{Source: example summary source}
-\end{itemize}
-\vspace{1.5em}
-\begin{center}
-  \textbf{\large Thank you!}
-\end{center}
+\subsection{Durable takeaways}
+\begin{frame}{A disciplined workflow produces fast, clean, reproducible talks}
+\begin{enumerate}[<+->]
+  \widesep
+  \item Edit talk metadata once in \texttt{Sections/01\_metadata.tex} and author slides in \texttt{Sections/03}--\texttt{07}.
+  \item Compile cleanly into \texttt{build/} with two-pass \texttt{build.ps1} and check single frames with \texttt{preview.ps1}.
+  \item Run \texttt{deck\_audit.py} and visually inspect rendered pages before delivery.
+\end{enumerate}
+
+\takeaway{Fast compilation and deterministic quality gates keep every UniLU/SnT deck presentation-ready.}
 \end{frame}

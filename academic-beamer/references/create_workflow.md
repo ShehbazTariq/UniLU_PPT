@@ -110,13 +110,11 @@ supporting detail to notes.
 Before delivery:
 
 ```powershell
-conda run -n SigCOM python academic-beamer/scripts/deck_audit.py example.tex
 powershell -ExecutionPolicy Bypass -File academic-beamer/scripts/build.ps1
-conda run -n SigCOM python academic-beamer/scripts/deck_audit.py example.tex `
-  --log example.log --pdf example.pdf --render-dir deck-audit/rendered
+python academic-beamer/scripts/deck_audit.py example.tex --check-build --render-dir build/rendered
 ```
 
 Then perform the relevant review modes in `review_workflow.md`. Automated
 findings are diagnostics, not a substitute for checking scientific logic,
-figure semantics, pacing, and the compiled pages. Resolve errors; assess
+figure semantics, pacing, and the compiled pages. Resolve all errors; assess
 warnings in context and document intentional exceptions.

@@ -1,303 +1,54 @@
-\documentclass[aspectratio=169,10pt,xcolor={dvipsnames},t]{beamer}
+\documentclass[aspectratio=169,10pt,xcolor={dvipsnames,table},t]{beamer}
 
 %\includeonlyframes{current}
 
-\usetheme{blei} % at ~/texmf/tex/latex/local/
-\addbibresource{library.bib}
-\usetikzlibrary{arrows.meta,calc,fit,positioning}
+% Theme options: default (Montserrat sans + LaTeX math), [serif], [biblatex], [nosectioncards]
+\usetheme{blei}
+% Uncomment both lines (and add [biblatex] above) only if using library.bib + biber:
+%\addbibresource{library.bib}
 
-% https://tex.stackexchange.com/a/1475/193011
-% PGF doesn't use TikZ, but the tikzplotlib backend does
-%\usetikzlibrary{external}
-%\tikzexternalize[prefix=tikz/]
-
-%%%%%%%%%%
-% \notes %
-%%%%%%%%%%
+% ── Speaker notes ──────────────────────────────────────────────────────────
 \usepackage{pgfpages}
-%\setbeameroption{hide notes} % Only slides
-%\setbeameroption{show only notes} % Only notes
+%\setbeameroption{hide notes}                     % Only slides (default)
+%\setbeameroption{show only notes}                % Only notes
 %\setbeameroption{show notes on second screen=right} % Both
 \setbeamertemplate{note page}{\pagecolor{yellow!5}\vfill\insertnote\vfill}
 
-% https://latex.org/forum/viewtopic.php?t=11357
-\usepackage{xparse}
-\NewDocumentCommand\notes{>{\SplitList{;}}m}
-{
-	\note{%
-    \begin{itemize}
-      \ProcessList{#1}{ \insertitem }
-    \end{itemize}
-    }
+\NewDocumentCommand\notes{>{\SplitList{;}}m}{%
+  \note{\begin{itemize}\ProcessList{#1}{\unilunoteitem}\end{itemize}}%
 }
-\newcommand\insertitem[1]{\item #1}
+\newcommand\unilunoteitem[1]{\item #1}
 
+% ── Maths & lightweight scientific macros ──────────────────────────────────
+\usepackage{amsmath,amssymb}
+\DeclareUnicodeCharacter{2212}{-} % Needed for matplotlib pgf/text minus signs
 
-%%%%%%%%%%%%
-% Packages %
-%%%%%%%%%%%%
-\usepackage{amsmath}
-\usepackage{physics}            % quantum/maths shortcuts: \ket, \bra, \dv, ...
-\usepackage{pgf}
-\DeclareUnicodeCharacter{2212}{-} % Needed for matplotlib's pgf output
-\usepackage{ragged2e}
-\usepackage{multicol}           % used by the section-card / agenda layout
-
-% \bm is a convenience alias for \boldsymbol (the bm package clashes with the
-% theme font). \providecommand so it degrades gracefully if a future package
-% already defines \bm.
 \providecommand{\bm}{\boldsymbol}
+\providecommand{\ket}[1]{\left|#1\right\rangle}
+\providecommand{\bra}[1]{\left\langle#1\right|}
+\providecommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\providecommand{\inner}[2]{\left\langle#1\middle|#2\right\rangle}
+\providecommand{\outerprod}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\providecommand{\expect}[1]{\left\langle#1\right\rangle}
+\providecommand{\abs}[1]{\left|#1\right|}
+\providecommand{\norm}[1]{\left\lVert#1\right\rVert}
+\providecommand{\dv}[2]{\frac{\mathrm{d}#1}{\mathrm{d}#2}}
+\providecommand{\pdv}[2]{\frac{\partial #1}{\partial #2}}
+\providecommand{\dd}{\,\mathrm{d}}
+\providecommand{\Tr}{\operatorname{Tr}}
+\providecommand{\argmin}{\operatorname*{arg\,min}}
+\providecommand{\argmax}{\operatorname*{arg\,max}}
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\C}{\mathbb{C}}
+\providecommand{\I}{\mathbb{I}}
 
-%%%%%%%%%%%%
-% Commands %
-%%%%%%%%%%%%
-% Add presentation-specific math macros here as needed, e.g.
-%   \newcommand{\R}{\mathbb{R}}
-%   \DeclareMathOperator{\Tr}{Tr}
-
-\let\originalincludegraphics\includegraphics
-\newcommand{\missingfigure}[1]{%
-\fbox{\parbox[c][2cm][c]{4cm}{\centering\scriptsize Missing figure\\\texttt{#1}}}%
-}
-\renewcommand{\includegraphics}[2][]{%
-\IfFileExists{#2}{\originalincludegraphics[#1]{#2}}{\missingfigure{#2}}%
-}
-\newcommand{\pgffigure}[2]{%
-\IfFileExists{img/#1}{\scalebox{#2}{\input{img/#1}}}{\scalebox{#2}{\missingfigure{img/#1}}}%
-}
-
-\newcommand{\citelink}[2]{\href{#1}{\small\color{gray}[#2]}}
-\newcommand{\citehere}[1]{\textsuperscript{\scriptsize #1}}
-\NewDocumentCommand{\slidecite}{O{1} m}{%
-  \begin{tikzpicture}[remember picture, overlay]
-    % Citation use standard: cite the first source-defining slide or a
-    % reproduced figure/provenance slide. Do not repeat the same footer on
-    % every explanatory slide in a section.
-    % Keep citations in the bottom-centre safe band between the logos. The
-    % first citation sits lowest; additional citations stack upward.
-    \def\citeshift{0.020}%
-    \ifnum#1=2\def\citeshift{0.036}\fi%
-    \ifnum#1=3\def\citeshift{0.052}\fi%
-    \ifnum#1=4\def\citeshift{0.068}\fi%
-    \node[anchor=south, text=sectiongrey, font=\fontsize{4.35}{4.9}\selectfont, align=center,
-      text width=0.64\paperwidth]
-      at ([yshift=\citeshift\paperheight]current page.south)
-      {#2};
-  \end{tikzpicture}%
-}
-\NewDocumentCommand{\framecite}{O{1} m}{\slidecite[#1]{#2}}
-
-\definecolor{mplblue}{HTML}{1f77b4}
-\definecolor{mplorange}{HTML}{ff7f0e}
-
-% https://tex.stackexchange.com/a/326380/193011
-\usepackage{xcolor}
-% Syntax: \colorboxed[<color model>]{<color specification>}{<math formula>}
+% Highlighted equation box: \colorboxed{accentred}{E = mc^2}
 \newcommand*{\colorboxed}{}
-\def\colorboxed#1#{%
-  \colorboxedAux{#1}%
-}
+\def\colorboxed#1#{\colorboxedAux{#1}}
 \newcommand*{\colorboxedAux}[3]{%
-  % #1: optional argument for color model
-  % #2: color specification
-  % #3: formula
   \begingroup
     \colorlet{cb@saved}{.}%
     \color#1{#2}%
-    \boxed{%
-      \color{cb@saved}%
-      #3%
-    }%
+    \boxed{\color{cb@saved}#3}%
   \endgroup
 }
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Content-slide layout (logos, section label, page number + counter rule)   %
-%   - bottom left  : uni.lu short logo                                        %
-%   - bottom right : SnT logo                                                 %
-%   - top left     : current \section name (small, grey)                      %
-%   - top right    : inset frame number with a short light rule               %
-%   - frame title  : compact bold navy                                        %
-% Plain frames (e.g. the title slide) suppress the headline/footline, so      %
-% these decorations appear only on ordinary content frames.                   %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\definecolor{titlenavy}{HTML}{1d2c44}   % big frame title
-\definecolor{sectiongrey}{HTML}{8a93a3} % top-left section label
-\definecolor{arcgrey}{HTML}{c9cedb}     % subtle header rule
-
-\setbeamercolor{background canvas}{bg=white}
-\setbeamersize{text margin left=0.055\paperwidth,text margin right=0.055\paperwidth}
-
-% ── Frame title: compact, bold, navy ─────────────────────────────────────
-\setbeamercolor{frametitle}{fg=titlenavy}
-\setbeamerfont{frametitle}{series=\bfseries,size=\LARGE}
-\setbeamertemplate{frametitle}{%
-  \vspace{0.9em}%
-  {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle\par}%
-  \vspace{0.15em}%
-}
-
-% ── Headline: section label (top-left) + frame number in a corner arc ─────
-%  No on-slide navigation bar — jumping around is done via the bottom-centre
-%  outline button and the Contents/divider pages.
-\setbeamertemplate{headline}{%
-  \begin{tikzpicture}[remember picture, overlay]
-    % quiet right-aligned counter, inset from the corner
-    \node[anchor=north east, text=titlenavy, font=\bfseries\scriptsize]
-      at ([xshift=-0.045\paperwidth, yshift=-0.31cm]current page.north east)
-      {\insertframenumber/\inserttotalframenumber};
-    \draw[arcgrey, line width=0.6pt, line cap=round]
-      ([xshift=-0.045\paperwidth, yshift=-0.57cm]current page.north east)
-      -- ++(-0.58cm,0);
-    % section label, top-left (context only — not a nav control)
-    \node[anchor=north west, text=sectiongrey, font=\scriptsize]
-      at ([xshift=0.045\paperwidth, yshift=-0.32cm]current page.north west)
-      {\ifnum\value{section}>0\hyperlink{sec\thesection}{\secname}\else\secname\fi};
-  \end{tikzpicture}%
-}
-
-% ── Table-of-contents styling (master outline + section dividers) ─────────
-\setbeamercolor{section in toc}{fg=titlenavy}
-\setbeamercolor{section in toc shaded}{fg=titlenavy!68!white}
-\setbeamercolor{subsection in toc}{fg=titlenavy}
-\setbeamercolor{subsection in toc shaded}{fg=titlenavy!58!white}
-\setbeamerfont{section in toc}{series=\bfseries}
-\setbeamerfont{subsection in toc}{size=\footnotesize}
-\setbeamertemplate{subsection in toc}{%
-  \leavevmode
-  \hbox{%
-    \textcolor{accentblue}{\raisebox{0.15ex}{\scriptsize$\bullet$}}%
-    \hspace{0.45em}%
-    \inserttocsubsection
-  }%
-  \par
-}
-
-% ── Outline button: small clickable "contents" icon → current section's
-%    divider (each divider lists every section, so it is a full nav hub) ────
-% ── Footline: uni.lu (left) · outline button (centre) · SnT (right) ───────
-\setbeamertemplate{footline}{%
-  \hbox to\paperwidth{%
-    \hspace*{0.03\paperwidth}%
-    \raisebox{0pt}{\includegraphics[height=0.055\paperheight]{Assets/UniLu_short.png}}%
-    \hfil
-    \raisebox{0pt}{\includegraphics[height=0.050\paperheight]{Assets/SnT_logo.png}}%
-    \hspace*{0.03\paperwidth}%
-  }%
-  \vspace*{0.025\paperheight}%
-}
-
-% ── Blocks: navy title bar, light body, rounded ───────────────────────────
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamercolor{block title}{bg=titlenavy,fg=white}
-\setbeamercolor{block body}{bg=titlenavy!7,fg=black}
-
-% Compact callout standard for narrow columns or stacked blocks. Use this
-% instead of a plain block whenever the box sits in a column <= 0.45\textwidth.
-% Keep visible text short and move exact numbers/details into speaker notes.
-\newenvironment{compactblock}[1]{%
-  \begin{block}{#1}%
-  \footnotesize
-  \RaggedRight
-  \setlength{\parskip}{0.18em}%
-  \emergencystretch=1.5em
-}{%
-  \end{block}%
-}
-
-% ── Section divider: a clean "Contents" page before each section ──────────
-%  Current section highlighted with its subsections; other sections shaded
-%  with their subsections hidden. TOC entries are clickable.
-\newcommand{\agendaslide}{%
-  \begin{frame}[plain,noframenumbering,t]
-    \hypertarget{agenda}{}%
-    \begin{tikzpicture}[remember picture, overlay]
-      \node[anchor=center, inner sep=0pt]
-        at (current page.center)
-        {\includegraphics[width=\paperwidth,height=\paperheight]{Assets/outline_bg.png}};
-      \node[anchor=south west]
-        at ([xshift=0.03\paperwidth, yshift=0.025\paperheight] current page.south west)
-        {\includegraphics[height=0.055\paperheight]{Assets/UniLu_short.png}};
-      \node[anchor=south east]
-        at ([xshift=-0.03\paperwidth, yshift=0.025\paperheight] current page.south east)
-        {\includegraphics[height=0.050\paperheight]{Assets/SnT_logo.png}};
-    \end{tikzpicture}
-    \vspace*{0.32cm}
-    {\scriptsize\color{sectiongrey}Overview\par}
-    \vspace{0.38cm}
-    {\usebeamercolor[fg]{frametitle}\bfseries\Large Agenda\par}
-    \vspace{0.12cm}
-    {\color{arcgrey}\rule{0.18\paperwidth}{0.7pt}\par}
-    \vspace{0.55cm}
-    \begin{minipage}{0.82\paperwidth}
-      \small
-      \setlength{\parskip}{0.30em}
-      \setlength{\columnsep}{1.15cm}
-      \begin{multicols}{2}
-        \tableofcontents[hideallsubsections]
-      \end{multicols}
-    \end{minipage}
-  \end{frame}%
-}
-
-\newcommand{\sectionnumberdisplay}{\ifnum\value{section}<10 0\fi\thesection}
-
-\AtBeginSection[]{%
-  {%
-  \begin{frame}[plain,noframenumbering,t]
-    \hypertarget{sec\arabic{section}}{}%
-    \begin{tikzpicture}[remember picture, overlay]
-      \node[anchor=center, inner sep=0pt]
-        at (current page.center)
-        {\includegraphics[width=\paperwidth,height=\paperheight]{Assets/outline_bg.png}};
-      \fill[titlenavy, opacity=0.03] (current page.south west) rectangle (current page.north east);
-      \begin{scope}[shift={([xshift=0.045\paperwidth,yshift=-0.075\paperheight]current page.north west)}]
-        \foreach \x in {0,...,10} {
-          \foreach \y in {0,...,5} {
-            \fill[titlenavy!34] (\x*0.18,-\y*0.18) circle[radius=0.55pt];
-          }
-        }
-      \end{scope}
-      \begin{scope}[shift={([xshift=0.865\paperwidth,yshift=-0.535\paperheight]current page.north west)}]
-        \foreach \x in {0,...,8} {
-          \foreach \y in {0,...,6} {
-            \fill[accentblue!68] (\x*0.18,-\y*0.18) circle[radius=0.55pt];
-          }
-        }
-      \end{scope}
-      \fill[accentblue!18] ([xshift=0.155\paperwidth,yshift=-0.485\paperheight] current page.north west) circle[radius=0.090\paperwidth];
-      \fill[titlenavy] ([xshift=0.155\paperwidth,yshift=-0.485\paperheight] current page.north west) circle[radius=0.069\paperwidth];
-      \node[anchor=center, text=white, font=\bfseries\fontsize{34}{36}\selectfont]
-        at ([xshift=0.155\paperwidth,yshift=-0.485\paperheight] current page.north west)
-        {\sectionnumberdisplay};
-      % Section-card title standard: keep the title high and the red rule
-      % below the full title block, so wrapped titles never overlap the rule.
-      \node[anchor=west, text=titlenavy, font=\bfseries\Large, text width=0.64\paperwidth, align=left]
-        at ([xshift=0.275\paperwidth, yshift=-0.385\paperheight] current page.north west)
-        {\hyperlink{sec\thesection}{\MakeUppercase{\secname}}};
-      \node[anchor=north west, text=titlenavy, text width=0.48\paperwidth, align=left]
-        at ([xshift=0.287\paperwidth, yshift=-0.510\paperheight] current page.north west)
-        {%
-          \begin{minipage}{0.48\paperwidth}
-            \footnotesize
-            \setlength{\parskip}{0.15em}
-            \tableofcontents[currentsection,sectionstyle=hide,subsectionstyle=show/show/hide]
-          \end{minipage}
-        };
-      \draw[accentred, line width=0.9pt, line cap=round]
-        ([xshift=0.275\paperwidth, yshift=-0.475\paperheight] current page.north west)
-        -- ++(0.20\paperwidth,0);
-      \node[anchor=south west]
-        at ([xshift=0.03\paperwidth, yshift=0.025\paperheight] current page.south west)
-        {\includegraphics[height=0.055\paperheight]{Assets/UniLu_short.png}};
-      \node[anchor=south east]
-        at ([xshift=-0.03\paperwidth, yshift=0.025\paperheight] current page.south east)
-        {\includegraphics[height=0.050\paperheight]{Assets/SnT_logo.png}};
-    \end{tikzpicture}
-  \end{frame}
-  }%
-}
-
-% Title slide, closing slide, and metadata live in their own Sections files
-% (02_title_slide.tex, 09_closing.tex, 01_metadata.tex).

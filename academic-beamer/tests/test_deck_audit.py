@@ -172,11 +172,42 @@ def test_log_reports_fatal_undefined_and_large_overfull(tmp_path):
         tmp_path / "deck.log",
         "! Undefined control sequence.\n"
         "LaTeX Warning: Reference `x' undefined.\n"
-        "Overfull \\hbox (12.5pt too wide) in paragraph\n",
+        "Overfull \\hbox (12.5pt too wide) in paragraph\n"
+        "Overfull \\vbox (8.2pt too high) has occurred while \\output is active\n"
+        "LaTeX Font Warning: Font shape `T1/cmss/b/n' undefined\n",
     )
     findings = deck_audit.inspect_log(log, tmp_path)
     assert {item.code for item in findings} == {
         "tex_error",
         "undefined_reference",
         "large_overfull_hbox",
+        "overfull_vbox",
+        "tex_font_warning",
     }
+
+
+def test_citation_in_frame_title_is_a_hard_error(tmp_path):
+    root = _write(
+        tmp_path / "deck.tex",
+        r"""
+\section{Evidence}
+\begin{frame}{The measured gain persists\deckcite{1}}
+Body text.
+\end{frame}
+""",
+    )
+    report = deck_audit.build_report([root])
+    assert "citation_in_title" in _codes(report)
+    assert report["status"] == "fail"
+
+
+def test_pdf_footer_intrusion_and_overlap_checks():
+    spans = [
+        {"text": "body", "bbox": (10.0, 91.0, 45.0, 98.0), "size": 9.5, "block": 0, "line": 0},
+        {"text": "collide", "bbox": (12.0, 92.0, 44.0, 98.0), "size": 9.5, "block": 1, "line": 0},
+    ]
+    findings = deck_audit.inspect_page_text_geometry(spans, 160.0, 100.0, "build/deck.pdf", 3)
+    codes = {item.code for item in findings}
+    assert "footer_band_intrusion" in codes
+    assert "pdf_text_overlap" in codes
+

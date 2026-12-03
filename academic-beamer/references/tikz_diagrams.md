@@ -91,8 +91,8 @@ visual space.
 2. Run the QA script on the source and preview PDF:
 
 ```powershell
-conda run -n SigCOM python academic-beamer/scripts/tikz_slide_qa.py `
-  Sections/03_model.tex --pdf _preview.pdf --logic schematic --decision keep
+python academic-beamer/scripts/tikz_slide_qa.py `
+  Sections/06_application.tex --pdf build/_preview.pdf --logic schematic --decision keep
 ```
 
 3. Inspect every rendered overlay PNG at intended slide size. Check reading order, clipped labels,

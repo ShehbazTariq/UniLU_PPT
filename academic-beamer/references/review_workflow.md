@@ -73,14 +73,12 @@ claims or an untested projector/font environment.
 
 ```powershell
 # Source and structure diagnostics
-conda run -n SigCOM python academic-beamer/scripts/deck_audit.py example.tex `
-  --duration-minutes 15
+python academic-beamer/scripts/deck_audit.py example.tex --duration-minutes 15
 
-# Compile and export pages plus a contact sheet for visual review
+# Compile into build/ and export pages plus a contact sheet for visual review
 powershell -ExecutionPolicy Bypass -File academic-beamer/scripts/build.ps1
-conda run -n SigCOM python academic-beamer/scripts/deck_audit.py example.tex `
-  --log example.log --pdf example.pdf --render-dir deck-audit/rendered `
-  --report deck-audit/report.json
+python academic-beamer/scripts/deck_audit.py example.tex --check-build `
+  --render-dir build/rendered --report build/audit-report.json
 ```
 
 The audit returns nonzero for errors. Use `--warnings-as-errors` only for a

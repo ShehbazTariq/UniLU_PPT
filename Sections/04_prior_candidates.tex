@@ -1,23 +1,27 @@
-% ── Example section: two-column layout ───────────────────────────────────
+% ── Example section: two-column layout, spec list, and compact callout ───
 \section{Layouts}
 
-\begin{frame}{Two-column layout}
-\begin{columns}[T]
+\subsection{Two-column comparisons}
+\begin{frame}{Two-column frames pair structured claims with compact evidence}
+\begin{columns}[T,onlytextwidth]
   \begin{column}{0.48\textwidth}
-    \textbf{Left column}\framecite{Source: example two-column layout}
     \begin{itemize}[<+->]
-      \item Point A
-      \item Point B
-      \item Point C
+      \widesep
+      \item Fixed \textbf{16:9 widescreen} canvas with generous side margins.
+      \item \textbf{Montserrat} sans-serif text paired with standard LaTeX mathematics.
+      \item Left-accent \texttt{compactblock} cards for concise callouts in narrow columns.
     \end{itemize}
   \end{column}
   \begin{column}{0.48\textwidth}
-    \textbf{Right column}
-    \begin{itemize}[<+->]
-      \item Point D
-      \item Point E
-      \item Point F
-    \end{itemize}
+    \begin{speclist}
+      \specitem{Navy}{\#1d2c44}
+      \specitem{Periwinkle}{\#b0bcd2}
+      \specitem{Accent red}{\#cc4040}
+      \specitem{Accent blue}{\#5b90cc}
+    \end{speclist}
+    \begin{compactblock}{Narrow-column rule}
+      Use \texttt{compactblock} whenever a callout sits inside a column $\le 0.45\backslash\texttt{textwidth}$.
+    \end{compactblock}
   \end{column}
 \end{columns}
 \end{frame}

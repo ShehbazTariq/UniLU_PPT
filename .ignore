@@ -1,8 +1,9 @@
+build/
 __pycache__/
 *.pyc
 .pytest_cache/
-.mypy_cache/
 example.pdf
+_preview.*
 *.aux
 *.log
 *.nav
@@ -14,10 +15,11 @@ example.pdf
 *.blg
 *.fls
 *.fdb_latexmk
-*.synctex.gz
 *.run.xml
 tikz/
 output/
 figures/
 content/
 _rendered_example/
+deck-audit/
+tikz-qa/

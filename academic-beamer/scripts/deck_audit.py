@@ -74,12 +74,13 @@ LIST_RE = re.compile(
 )
 ITEM_RE = re.compile(r"\\item(?:\s*<[^>]+>)?")
 GRAPHICS_RE = re.compile(r"\\includegraphics(?:\s*\[[^\]]*\])?\s*\{([^{}]+)\}")
-FRAMECITE_RE = re.compile(r"\\framecite(?:\s*\[[^\]]*\])?\s*\{([^{}]+)\}")
+FRAMECITE_RE = re.compile(r"\\(?:framecite|slidecite)(?:\s*\[[^\]]*\])?\s*\{([^{}]+)\}")
+TITLE_CITE_RE = re.compile(r"\\(?:framecite|slidecite|cite|parencite|textcite|deckcite|citehere|footnote)\b")
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|FIXME|TBD|XXX)\b|\\missingfigure\s*\{", re.IGNORECASE)
 EQUATION_RE = re.compile(
-    r"\\\[|\\begin\s*\{(?:equation\*?|align\*?|gather\*?|multline\*?)\}"
+    r"(?<!\\)\\\[|\\begin\s*\{(?:equation\*?|align\*?|gather\*?|multline\*?)\}"
 )
-BOX_RE = re.compile(r"\\begin\s*\{(?:block|compactblock|alertblock|exampleblock)\}")
+BOX_RE = re.compile(r"\\begin\s*\{(?:block|compactblock|alertcallout|alertblock|exampleblock)\}")
 HIGHLIGHT_RE = re.compile(r"\\(?:alert|colorboxed|textcolor)\b")
 COLUMN_RE = re.compile(
     r"\\begin\s*\{column\}\s*\{\s*([0-9.]+)\\textwidth\s*\}(.*?)"
@@ -273,6 +274,12 @@ def audit_frames(frames: list[Frame], deck_root: Path) -> list[Finding]:
                 f"The frame title is generic: {frame.title!r}.",
                 "Replace it with a sentence-style claim that advances the ghost deck.",
             ))
+        if frame.title and TITLE_CITE_RE.search(frame.title):
+            findings.append(_finding(
+                "error", "citation_in_title", frame, deck_root,
+                f"Frame title contains a citation or footnote command: {frame.title!r}.",
+                "Move the citation beside the supported claim in the slide body and keep the title citation-free.",
+            ))
         if not frame.section and not is_special:
             findings.append(_finding(
                 "warning", "missing_section_context", frame, deck_root,
@@ -430,12 +437,76 @@ def inspect_log(path: Path, deck_root: Path) -> list[Finding]:
                 "error", "undefined_reference", display, index, line.strip(),
                 "Resolve the citation or cross-reference and run the required bibliography/build passes.",
             ))
-        overfull = re.search(r"Overfull \\hbox \(([-0-9.]+)pt too wide\)", line)
-        if overfull and float(overfull.group(1)) > 10.0:
+        overfull_h = re.search(r"Overfull \\hbox \(([-0-9.]+)pt too wide\)", line)
+        if overfull_h and float(overfull_h.group(1)) > 10.0:
             findings.append(Finding(
                 "warning", "large_overfull_hbox", display, index, line.strip(),
                 "Inspect the affected frame and reflow, shorten, or split the content.",
             ))
+        overfull_v = re.search(r"Overfull \\vbox \(([-0-9.]+)pt too high\)", line)
+        if overfull_v and float(overfull_v.group(1)) > 4.0:
+            findings.append(Finding(
+                "error", "overfull_vbox", display, index, line.strip(),
+                "Slide content overflows vertically toward the footer band; simplify or split the frame.",
+            ))
+        if re.search(r"LaTeX Font Warning:.*undefined", line):
+            findings.append(Finding(
+                "warning", "tex_font_warning", display, index, line.strip(),
+                "Resolve the undefined font shape so titles and headings render with the intended weight.",
+            ))
+    return findings
+
+
+def _bbox_intersection_ratio(
+    a: tuple[float, float, float, float],
+    b: tuple[float, float, float, float],
+) -> float:
+    x0, y0 = max(a[0], b[0]), max(a[1], b[1])
+    x1, y1 = min(a[2], b[2]), min(a[3], b[3])
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    overlap = (x1 - x0) * (y1 - y0)
+    area_a = max(0.1, (a[2] - a[0]) * (a[3] - a[1]))
+    area_b = max(0.1, (b[2] - b[0]) * (b[3] - b[1]))
+    return overlap / min(area_a, area_b)
+
+
+def inspect_page_text_geometry(
+    spans: list[dict[str, Any]],
+    width: float,
+    height: float,
+    pdf_display: str,
+    page_number: int,
+) -> list[Finding]:
+    findings: list[Finding] = []
+    footer_top = 0.905 * height
+
+    for span in spans:
+        x0, y0, x1, y1 = span["bbox"]
+        size = float(span.get("size", 99.0))
+        if y1 > footer_top and size > 6.2:
+            findings.append(Finding(
+                "error",
+                "footer_band_intrusion",
+                pdf_display,
+                page_number,
+                f"Page {page_number} body-sized text enters the footer logo band: {span['text']!r}",
+                "Shorten, tighten spacing, or split the slide so body text stays above the UniLU/SnT logos.",
+            ))
+
+    for idx, first in enumerate(spans):
+        for second in spans[idx + 1 :]:
+            if first["block"] == second["block"] and first["line"] == second["line"]:
+                continue
+            if _bbox_intersection_ratio(first["bbox"], second["bbox"]) >= 0.25:
+                findings.append(Finding(
+                    "error",
+                    "pdf_text_overlap",
+                    pdf_display,
+                    page_number,
+                    f"Page {page_number} has overlapping text boxes: {first['text']!r} and {second['text']!r}",
+                    "Inspect the rendered slide and fix the overlapping coordinates or split the frame.",
+                ))
     return findings
 
 
@@ -489,6 +560,21 @@ def inspect_pdf(path: Path, render_dir: Path | None, deck_root: Path) -> tuple[d
                 f"PDF page {page_number} appears blank.",
                 "Rebuild twice and inspect remember-picture or conditional frame content.",
             ))
+        spans: list[dict[str, Any]] = []
+        for block_index, block in enumerate(page.get_text("dict").get("blocks", [])):
+            for line_index, line in enumerate(block.get("lines", [])):
+                for span in line.get("spans", []):
+                    label = " ".join(span.get("text", "").split())
+                    bbox = tuple(float(item) for item in span.get("bbox", (0, 0, 0, 0)))
+                    if label and bbox[2] > bbox[0] and bbox[3] > bbox[1]:
+                        spans.append({
+                            "text": label,
+                            "bbox": bbox,
+                            "size": float(span.get("size", 0.0)),
+                            "block": block_index,
+                            "line": line_index,
+                        })
+        findings.extend(inspect_page_text_geometry(spans, width, height, metrics["path"], page_number))
         if render_dir and image_module:
             pixmap = page.get_pixmap(matrix=fitz.Matrix(160 / 72, 160 / 72), alpha=False)
             png = render_dir / f"page-{page_number:03d}.png"
@@ -599,6 +685,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--duration-minutes", type=float)
     parser.add_argument("--log", help="TeX log to inspect")
     parser.add_argument("--pdf", help="Compiled deck PDF to inspect")
+    parser.add_argument(
+        "--check-build",
+        action="store_true",
+        help="Auto-discover build/<stem>.log and build/<stem>.pdf beside the root TeX file",
+    )
     parser.add_argument("--render-dir", help="Export compiled pages and a contact sheet")
     parser.add_argument("--report", help="Write the full JSON report")
     parser.add_argument("--format", choices=("text", "json"), default="text")
@@ -606,10 +697,26 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     entries = [Path(value) for value in args.sources]
+    log_path = Path(args.log) if args.log else None
+    pdf_path = Path(args.pdf) if args.pdf else None
+    if args.check_build and entries:
+        stem = entries[0].stem
+        root_dir = entries[0].resolve().parent
+        if not log_path:
+            for candidate in (root_dir / "build" / f"{stem}.log", root_dir / f"{stem}.log"):
+                if candidate.exists():
+                    log_path = candidate
+                    break
+        if not pdf_path:
+            for candidate in (root_dir / "build" / f"{stem}.pdf", root_dir / f"{stem}.pdf"):
+                if candidate.exists():
+                    pdf_path = candidate
+                    break
+
     missing = [str(path) for path in entries if not path.exists()]
-    for optional in (args.log, args.pdf):
-        if optional and not Path(optional).exists():
-            missing.append(optional)
+    for optional in (log_path, pdf_path):
+        if optional and not optional.exists():
+            missing.append(str(optional))
     if missing:
         print(f"ERROR: input not found: {', '.join(missing)}", file=sys.stderr)
         return 2
@@ -617,8 +724,8 @@ def main(argv: list[str] | None = None) -> int:
     report = build_report(
         entries,
         duration_minutes=args.duration_minutes,
-        log=Path(args.log) if args.log else None,
-        pdf=Path(args.pdf) if args.pdf else None,
+        log=log_path,
+        pdf=pdf_path,
         render_dir=Path(args.render_dir) if args.render_dir else None,
     )
     if args.report:
