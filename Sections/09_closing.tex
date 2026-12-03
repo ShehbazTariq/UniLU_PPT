@@ -69,31 +69,31 @@
       at ([yshift=-0.22cm]qr1.south)
       {Scan with your phone camera to connect};
   \else
-    % Dual LinkedIn + Website QR cards (matches UniLU_MD closing layout)
-    \node[anchor=north west, fill=white, rounded corners=5pt, inner sep=6pt,
-          minimum width=0.145\paperwidth] (qrL)
-      at ([xshift=0.655\paperwidth, yshift=-0.210\paperheight] current page.north west)
-      {\begin{minipage}{0.135\paperwidth}\centering
-        {\sffamily\bfseries\scriptsize\color{linkedinblue}LinkedIn}\\[4pt]
-        \includegraphics[width=0.125\paperwidth]{\contactlinkedinqr}\\[3pt]
-        {\sffamily\fontsize{5.2}{6}\selectfont\color{titlenavy}\contactlinkedin}
+    % Dual LinkedIn + Website QR cards (equal height, crisp gap, single-line URLs)
+    \node[anchor=north west, fill=white, rounded corners=5pt, inner sep=5.5pt,
+          minimum width=0.156\paperwidth, minimum height=0.41\paperheight] (qrL)
+      at ([xshift=0.618\paperwidth, yshift=-0.210\paperheight] current page.north west)
+      {\begin{minipage}{0.146\paperwidth}\centering
+        {\sffamily\bfseries\scriptsize\color{linkedinblue}LinkedIn}\\[5pt]
+        \includegraphics[width=0.128\paperwidth]{\contactlinkedinqr}\\[5pt]
+        {\sffamily\fontsize{4.5}{5.4}\selectfont\color{titlenavy}\contactlinkedin}
       \end{minipage}};
     \draw[linkedinblue, line width=2.8pt]
       ([xshift=3pt]qrL.north west) -- ([xshift=-3pt]qrL.north east);
 
-    \node[anchor=north west, fill=white, rounded corners=5pt, inner sep=6pt,
-          minimum width=0.145\paperwidth] (qrW)
-      at ([xshift=0.820\paperwidth, yshift=-0.210\paperheight] current page.north west)
-      {\begin{minipage}{0.135\paperwidth}\centering
-        {\sffamily\bfseries\scriptsize\color{accentred}Website}\\[4pt]
-        \includegraphics[width=0.125\paperwidth]{\contactwebsiteqr}\\[3pt]
-        {\sffamily\fontsize{5.2}{6}\selectfont\color{titlenavy}\contactwebsite}
+    \node[anchor=north west, fill=white, rounded corners=5pt, inner sep=5.5pt,
+          minimum width=0.156\paperwidth, minimum height=0.41\paperheight] (qrW)
+      at ([xshift=0.806\paperwidth, yshift=-0.210\paperheight] current page.north west)
+      {\begin{minipage}{0.146\paperwidth}\centering
+        {\sffamily\bfseries\scriptsize\color{accentred}Website}\\[5pt]
+        \includegraphics[width=0.128\paperwidth]{\contactwebsiteqr}\\[5pt]
+        {\sffamily\fontsize{4.5}{5.4}\selectfont\color{titlenavy}\contactwebsite}
       \end{minipage}};
     \draw[accentred, line width=2.8pt]
       ([xshift=3pt]qrW.north west) -- ([xshift=-3pt]qrW.north east);
 
     \node[anchor=north, font=\sffamily\scriptsize, text=textdim]
-      at ([xshift=0.810\paperwidth, yshift=-0.695\paperheight] current page.north west)
+      at ([xshift=0.790\paperwidth, yshift=-0.675\paperheight] current page.north west)
       {Scan with your phone camera to connect};
   \fi
 

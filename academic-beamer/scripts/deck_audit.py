@@ -471,6 +471,16 @@ def _bbox_intersection_ratio(
     return overlap / min(area_a, area_b)
 
 
+MATH_ACCENT_CHARS = set("^ˆ˜~¯˙¨´`ˇ˘°′″\u02c6\u02dc\u2032\u2033\ufe00\ufe01")
+
+
+def _is_math_accent_span(text: str) -> bool:
+    stripped = "".join(ch for ch in text if not ch.isspace())
+    if not stripped or len(stripped) > 2:
+        return False
+    return all(ch in MATH_ACCENT_CHARS or 0x0300 <= ord(ch) <= 0x036F for ch in stripped)
+
+
 def inspect_page_text_geometry(
     spans: list[dict[str, Any]],
     width: float,
@@ -484,7 +494,7 @@ def inspect_page_text_geometry(
     for span in spans:
         x0, y0, x1, y1 = span["bbox"]
         size = float(span.get("size", 99.0))
-        if y1 > footer_top and size > 6.2:
+        if y1 > footer_top and size > 6.2 and not _is_math_accent_span(span["text"]):
             findings.append(Finding(
                 "error",
                 "footer_band_intrusion",
@@ -495,7 +505,11 @@ def inspect_page_text_geometry(
             ))
 
     for idx, first in enumerate(spans):
+        if _is_math_accent_span(first["text"]):
+            continue
         for second in spans[idx + 1 :]:
+            if _is_math_accent_span(second["text"]):
+                continue
             if first["block"] == second["block"] and first["line"] == second["line"]:
                 continue
             if _bbox_intersection_ratio(first["bbox"], second["bbox"]) >= 0.25:

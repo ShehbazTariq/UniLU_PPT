@@ -287,12 +287,12 @@
 % Unnumbered provenance footer (native UniLU_PPT style)
 \NewDocumentCommand{\slidecite}{O{1} m}{%
   \begin{tikzpicture}[remember picture, overlay]
-    \def\unilu@citeshift{0.022}%
-    \ifnum#1=2\def\unilu@citeshift{0.040}\fi%
-    \ifnum#1=3\def\unilu@citeshift{0.058}\fi%
-    \ifnum#1=4\def\unilu@citeshift{0.076}\fi%
-    \node[anchor=south, text=sectiongrey, font=\sffamily\fontsize{5.2}{6.0}\selectfont,
-          align=center, text width=0.64\paperwidth]
+    \def\unilu@citeshift{0.020}%
+    \ifnum#1=2\def\unilu@citeshift{0.046}\fi%
+    \ifnum#1=3\def\unilu@citeshift{0.072}\fi%
+    \ifnum#1=4\def\unilu@citeshift{0.098}\fi%
+    \node[anchor=south, text=sectiongrey, font=\sffamily\fontsize{5.0}{5.8}\selectfont,
+          align=center, text width=0.64\paperwidth, inner sep=0pt]
       at ([yshift=\unilu@citeshift\paperheight]current page.south)
       {#2};
   \end{tikzpicture}%
@@ -302,11 +302,11 @@
 % Numbered footer entry aligned beside the UniLU logo (UniLU_MD parity)
 \NewDocumentCommand{\slidefootcite}{O{1} m m}{%
   \begin{tikzpicture}[remember picture, overlay]
-    \def\unilu@fcshift{0.022}%
-    \ifnum#1=2\def\unilu@fcshift{0.040}\fi%
-    \ifnum#1=3\def\unilu@fcshift{0.058}\fi%
-    \ifnum#1=4\def\unilu@fcshift{0.076}\fi%
-    \node[anchor=south west, text=sectiongrey, font=\sffamily\fontsize{5.2}{6.0}\selectfont,
+    \def\unilu@fcshift{0.020}%
+    \ifnum#1=2\def\unilu@fcshift{0.046}\fi%
+    \ifnum#1=3\def\unilu@fcshift{0.072}\fi%
+    \ifnum#1=4\def\unilu@fcshift{0.098}\fi%
+    \node[anchor=south west, text=sectiongrey, font=\sffamily\fontsize{5.0}{5.8}\selectfont,
           align=left, text width=0.66\paperwidth, inner sep=0pt]
       at ([xshift=0.165\paperwidth, yshift=\unilu@fcshift\paperheight]current page.south west)
       {\textsuperscript{\bfseries\textcolor{accentblue}{#2}}\,#3};
@@ -351,16 +351,16 @@
         at (current page.center) {\usebox{\unilu@box@outlinebg}};
       \fill[titlenavy, opacity=0.025]
         (current page.south west) rectangle (current page.north east);
-      % Left title column + vertical red accent rule
-      \node[anchor=north west, text=accentred, font=\sffamily\bfseries\scriptsize]
-        at ([xshift=0.065\paperwidth, yshift=-0.125\paperheight]current page.north west)
+      % Left title column + vertical red accent rule (clear of "Outline")
+      \node[anchor=north west, text=accentred, font=\sffamily\bfseries\scriptsize, inner sep=0pt]
+        at ([xshift=0.062\paperwidth, yshift=-0.125\paperheight]current page.north west)
         {PRESENTATION MAP};
-      \node[anchor=north west, text=titlenavy, font=\sffamily\bfseries\fontsize{22}{24}\selectfont]
-        at ([xshift=0.065\paperwidth, yshift=-0.175\paperheight]current page.north west)
+      \node[anchor=north west, text=titlenavy, font=\sffamily\bfseries\fontsize{22}{24}\selectfont, inner sep=0pt] (outlineHeading)
+        at ([xshift=0.062\paperwidth, yshift=-0.175\paperheight]current page.north west)
         {Outline};
       \draw[accentred, line width=0.9pt]
-        ([xshift=0.225\paperwidth, yshift=-0.195\paperheight]current page.north west)
-        -- ([xshift=0.225\paperwidth, yshift=-0.680\paperheight]current page.north west);
+        ([xshift=0.258\paperwidth, yshift=-0.185\paperheight]current page.north west)
+        -- ([xshift=0.258\paperwidth, yshift=-0.680\paperheight]current page.north west);
       % Footer logos
       \node[anchor=south west, inner sep=0pt]
         at ([xshift=0.032\paperwidth, yshift=0.024\paperheight]current page.south west)
@@ -370,8 +370,8 @@
         {\usebox{\unilu@box@sntlogo}};
     \end{tikzpicture}
     \vspace*{0.075\paperheight}
-    \hspace*{0.215\paperwidth}%
-    \begin{minipage}[t]{0.66\paperwidth}
+    \hspace*{0.240\paperwidth}%
+    \begin{minipage}[t]{0.63\paperwidth}
       \tableofcontents[hideallsubsections]
     \end{minipage}
   \end{frame}%
