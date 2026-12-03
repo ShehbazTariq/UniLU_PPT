@@ -17,13 +17,14 @@ Create, revise, compile, and audit University of Luxembourg / SnT Beamer decks w
 
 `beamerthemeblei.sty` is the single source of truth for the institutional design:
 
-- **Default (`\usetheme{blei}`)**: Fira Sans (`lining,tabular,scale=0.92`) + Fira Mono (`scale=0.86`) paired with standard LaTeX math fonts (aligned with `UniLU_MD` v0.2.0 WCAG AA tokens), lightweight white-canvas Beamer top outline bar (no redundant outline/section-divider slides), cached logos, modern left-accent callouts, and zero `biblatex` overhead.
+- **Default (`\usetheme{blei}`)**: Fira Sans (`lining,tabular,scale=0.92`) + Fira Mono (`scale=0.86`) paired with standard LaTeX math fonts (aligned with `UniLU_MD` v0.2.0 WCAG AA tokens), lightweight white-canvas current section / subsection hairline header (no redundant outline/section-divider slides), cached logos, modern left-accent callouts, and zero `biblatex` overhead.
 - **Optional flags**:
   - `\usetheme[serif]{blei}` — XCharter serif body text with Fira Sans headings.
   - `\usetheme[montserrat]{blei}` — Legacy Montserrat headings/body option.
   - `\usetheme[biblatex]{blei}` — enables `biblatex` / `biber` and `\insertreferences` (pass `-Biber` to `build.ps1`).
+  - `\usetheme[allsections]{blei}` — displays all deck sections horizontally across the top hairline bar.
   - `\usetheme[sectioncards]{blei}` — opts into automatic `\AtBeginSection` divider cards (off by default).
-  - `\usetheme[notopbar]{blei}` — replaces the top outline bar with a minimal single-section header.
+  - `\usetheme[notopbar]{blei}` — suppresses the top hairline bar.
 
 ### Built-In Structural Macros & Environments
 

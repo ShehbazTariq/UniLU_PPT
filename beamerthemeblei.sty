@@ -4,13 +4,14 @@
 % extended from mvsoom/beamerthemeblei and visually aligned with UniLU_MD v0.2.0.
 %
 % Theme options:
-%   \usetheme{blei}                % default: Fira Sans + Fira Mono + LaTeX math + light top outline bar
+%   \usetheme{blei}                % default: Fira Sans + Fira Mono + LaTeX math + current section/subsection header
 %   \usetheme[serif]{blei}         % optional: XCharter serif body + Fira Sans titles
 %   \usetheme[montserrat]{blei}    % optional: Montserrat sans body/headings
 %   \usetheme[biblatex]{blei}      % optional: load biblatex/biber & \insertreferences
 %   \usetheme[sectioncards]{blei}  % optional: enable automatic \AtBeginSection divider cards
 %   \usetheme[nosectioncards]{blei}% compatibility no-op (section cards are off by default)
-%   \usetheme[notopbar]{blei}      % optional: minimal single-section header instead of top outline bar
+%   \usetheme[allsections]{blei}   % optional: show all deck sections horizontally in the top bar
+%   \usetheme[notopbar]{blei}      % optional: suppress the top hairline bar
 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{beamerthemeblei}[2026/12/03 UniLU/SnT Academic Beamer Theme v0.2]
@@ -21,6 +22,7 @@
 \newif\ifunilu@biblatex\unilu@biblatexfalse
 \newif\ifunilu@sectioncards\unilu@sectioncardsfalse
 \newif\ifunilu@topbar\unilu@topbartrue
+\newif\ifunilu@allsections\unilu@allsectionsfalse
 \newif\ifunilu@hasagenda\unilu@hasagendafalse
 
 \DeclareOptionBeamer{serif}{\unilu@seriftrue}
@@ -28,6 +30,7 @@
 \DeclareOptionBeamer{biblatex}{\unilu@biblatextrue}
 \DeclareOptionBeamer{sectioncards}{\unilu@sectioncardstrue}
 \DeclareOptionBeamer{nosectioncards}{\unilu@sectioncardsfalse}
+\DeclareOptionBeamer{allsections}{\unilu@allsectionstrue}
 \DeclareOptionBeamer{notopbar}{\unilu@topbarfalse}
 \ProcessOptionsBeamer
 
@@ -200,6 +203,20 @@
   \endgroup
 }
 
+\newcommand{\unilu@topbar@breadcrumb}{%
+  \ifx\insertsectionhead\@empty\else
+    \sbox{\unilu@nav@box}{\sffamily\bfseries\fontsize{6.8}{8}\selectfont\textcolor{titlenavy}{\lastsection}}%
+    \makebox[\wd\unilu@nav@box][l]{%
+      \rlap{\raisebox{-0.145cm}[0pt][0pt]{\textcolor{accentred}{\rule{\wd\unilu@nav@box}{1.15pt}}}}%
+      {\hypersetup{linkcolor=titlenavy}\sffamily\bfseries\fontsize{6.8}{8}\selectfont\textcolor{titlenavy}{\insertsectionhead}}%
+    }%
+    \ifx\insertsubsectionhead\@empty\else
+      \hspace{0.55em}{\sffamily\fontsize{6.8}{8}\selectfont\textcolor{arcgrey}{/}}\hspace{0.55em}%
+      {\hypersetup{linkcolor=sectiongrey}\sffamily\fontsize{6.8}{8}\selectfont\textcolor{sectiongrey}{\insertsubsectionhead}}%
+    \fi
+  \fi
+}
+
 \setbeamertemplate{frametitle}{%
   \ifunilu@topbar
     \vspace{0.55em}%
@@ -217,7 +234,11 @@
       \hspace*{0.050\paperwidth}%
       \vphantom{Agyp}%
       \rlap{\raisebox{-0.145cm}[0pt][0pt]{\textcolor{arcgrey!60}{\rule{0.90\paperwidth}{0.4pt}}}}%
-      \unilu@topbar@sections
+      \ifunilu@allsections
+        \unilu@topbar@sections
+      \else
+        \unilu@topbar@breadcrumb
+      \fi
       \hfill
       {\sffamily\fontsize{6.8}{8}\selectfont\textcolor{sectiongrey}{%
         \ifunilu@hasagenda
