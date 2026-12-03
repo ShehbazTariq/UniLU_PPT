@@ -11,8 +11,8 @@ Compiled PDFs are build artifacts written to `build/` and intentionally excluded
 ## Features
 
 - **Unified institutional theme (`beamerthemeblei.sty`)**: Fira Sans + Fira Mono typography (aligned with `UniLU_MD` v0.2.0; tabular figures, optional `[serif]` and `[montserrat]` modes) paired with crisp standard LaTeX math, WCAG AA tokens, cached logos and Belval skyline background, and fast two-pass `pdflatex` compilation.
-- **Left-aligned navy cover, thank-you, and mirrored contact slides**: 16:9 TikZ geometry on a shared horizontal grid with red accent rule and single or dual (LinkedIn + Website) QR card support.
-- **Automatic section divider cards & optional Presentation Map**: dynamically anchored section titles that never collide with the red accent rule or subsections, plus optional `\agendaslide` outline with subsections.
+- **Beamer top section bar & top-titled Outline**: clickable horizontal section tabs across the top of every content slide with active navy/red highlight (opt out via `[notopbar]`), paired with a clean top-titled `\agendaslide` Outline and automatic section divider cards.
+- **Left-aligned navy cover, thank-you, and mirrored contact slides**: 16:9 TikZ geometry on a shared horizontal grid with red accent rule, built-in `\thankyouslide[Thank you for your attention]{...}`, and single or dual (LinkedIn + Website) QR card support.
 - **Modern academic components**: left-accent `compactblock` and `alertcallout` cards, `slidequote` shaded quotations, `\slidecaption{...}` figure/table captions, `speclist` key-value tables, `\takeaway{...}` strip, `\colorboxed`, `\missingfigure{}` drafting placeholders, and `\notes{...}` speaker notes.
 - **Dual-mode footer citations**: unnumbered `\framecite[row]{...}` and numbered `\deckcite{n}` + `\slidefootcite[row]{n}{...}` strictly bounded inside the bottom logo safe band. Optional `[biblatex]` theme flag for `biblatex` / `biber`.
 - **Deterministic quality gates**: `deck_audit.py` checks source structure, citation placement, TeX log errors/font warnings/overfull boxes, and rendered PDF footer clearance & text overlaps, plus generates a visual-review contact sheet.

@@ -4,11 +4,12 @@
 % extended from mvsoom/beamerthemeblei and visually aligned with UniLU_MD v0.2.0.
 %
 % Theme options:
-%   \usetheme{blei}                % default: Fira Sans + Fira Mono + LaTeX math
+%   \usetheme{blei}                % default: Fira Sans + Fira Mono + LaTeX math + top section bar
 %   \usetheme[serif]{blei}         % optional: XCharter serif body + Fira Sans titles
 %   \usetheme[montserrat]{blei}    % optional: Montserrat sans body/headings
 %   \usetheme[biblatex]{blei}      % optional: load biblatex/biber & \insertreferences
 %   \usetheme[nosectioncards]{blei}% optional: suppress automatic \AtBeginSection cards
+%   \usetheme[notopbar]{blei}      % optional: minimal single-section header instead of top section bar
 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{beamerthemeblei}[2026/12/03 UniLU/SnT Academic Beamer Theme v0.2]
@@ -18,12 +19,14 @@
 \newif\ifunilu@montserrat\unilu@montserratfalse
 \newif\ifunilu@biblatex\unilu@biblatexfalse
 \newif\ifunilu@sectioncards\unilu@sectioncardstrue
+\newif\ifunilu@topbar\unilu@topbartrue
 \newif\ifunilu@hasagenda\unilu@hasagendafalse
 
 \DeclareOptionBeamer{serif}{\unilu@seriftrue}
 \DeclareOptionBeamer{montserrat}{\unilu@montserrattrue}
 \DeclareOptionBeamer{biblatex}{\unilu@biblatextrue}
 \DeclareOptionBeamer{nosectioncards}{\unilu@sectioncardsfalse}
+\DeclareOptionBeamer{notopbar}{\unilu@topbarfalse}
 \ProcessOptionsBeamer
 
 % ── Core packages (minimal & fast) ─────────────────────────────────────────
@@ -148,38 +151,110 @@
 \setbeamersize{text margin left=0.050\paperwidth,text margin right=0.050\paperwidth}
 \setbeamertemplate{navigation symbols}{}
 
+% Beamer top section navigation bar (clean UniLU light strip with navy/red active tab)
+\setbeamercolor{unilu topbar}{bg=softbg,fg=ink}
+\setbeamerfont{section in head/foot}{size=\scriptsize,family=\sffamily}
+\setbeamercolor{section in head/foot}{fg=titlenavy,bg=softbg}
+\setbeamercolor{section in head/foot shaded}{fg=sectiongrey,bg=softbg}
+
+\newsavebox{\unilu@nav@box}
+\newif\ifunilu@nav@first
+
+\setbeamertemplate{section in head/foot}{%
+  \sbox{\unilu@nav@box}{\sffamily\bfseries\scriptsize%
+    \textcolor{accentred}{\ifnum\insertsectionheadnumber<10 0\fi\insertsectionheadnumber}\hspace{0.32em}%
+    \textcolor{titlenavy}{\insertsectionhead}}%
+  \makebox[\wd\unilu@nav@box][l]{%
+    \rlap{\raisebox{-0.20cm}[0pt][0pt]{\textcolor{accentred}{\rule{\wd\unilu@nav@box}{1.8pt}}}}%
+    \usebox{\unilu@nav@box}%
+  }%
+}
+
+\setbeamertemplate{section in head/foot shaded}{%
+  {\sffamily\scriptsize\textcolor{sectiongrey!78}{%
+    \ifnum\insertsectionheadnumber<10 0\fi\insertsectionheadnumber\hspace{0.30em}\insertsectionhead}}%
+}
+
+\newcommand{\unilu@topbar@sections}{%
+  \begingroup
+    \unilu@nav@firsttrue
+    \def\slideentry##1##2##3##4##5##6{}%
+    \def\sectionentry##1##2##3##4##5{%
+      \ifnum##5=\c@part
+        \ifunilu@nav@first
+          \unilu@nav@firstfalse
+        \else
+          \hskip 1.45em minus 0.85em\relax
+        \fi
+        \def\insertsectionhead{##2}%
+        \def\insertsectionheadnumber{##1}%
+        \def\insertpartheadnumber{##5}%
+        \hyperlink{Navigation##3}{%
+          \ifnum\c@section=##1%
+            {\usebeamertemplate{section in head/foot}}%
+          \else
+            {\usebeamertemplate{section in head/foot shaded}}%
+          \fi
+        }%
+      \fi
+    }%
+    \dohead
+  \endgroup
+}
+
 \setbeamertemplate{frametitle}{%
-  \vspace{1.15em}%
+  \ifunilu@topbar
+    \vspace{0.50em}%
+  \else
+    \vspace{1.15em}%
+  \fi
   {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\raggedright\insertframetitle\par}%
   \vspace{0.25em}%
 }
 
 \setbeamertemplate{headline}{%
-  \begin{tikzpicture}[remember picture, overlay]
-    % Top-left current section label (clickable to section card or outline)
-    \node[anchor=north west, text=sectiongrey, font=\sffamily\scriptsize, inner sep=0pt]
-      at ([xshift=0.050\paperwidth, yshift=-0.30cm]current page.north west)
-      {\ifnum\value{section}>0%
-         \ifunilu@sectioncards
-           \hyperlink{sec\thesection}{\textcolor{sectiongrey}{\secname}}%
-         \else
-           \ifunilu@hasagenda
-             \hyperlink{agenda}{\textcolor{sectiongrey}{\secname}}%
+  \ifunilu@topbar
+    \begin{beamercolorbox}[wd=\paperwidth,ht=0.44cm,dp=0.20cm]{unilu topbar}%
+      \hbox to\paperwidth{%
+        \hspace*{0.050\paperwidth}%
+        \unilu@topbar@sections
+        \hfill
+        {\sffamily\bfseries\scriptsize%
+          \ifunilu@hasagenda
+            \hyperlink{agenda}{\textcolor{titlenavy}{\insertframenumber/\inserttotalframenumber}}%
+          \else
+            \textcolor{titlenavy}{\insertframenumber/\inserttotalframenumber}%
+          \fi}%
+        \hspace*{0.050\paperwidth}%
+      }%
+    \end{beamercolorbox}%
+    \nointerlineskip
+    \noindent\textcolor{arcgrey}{\rule{\paperwidth}{0.5pt}}%
+  \else
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[anchor=north west, text=sectiongrey, font=\sffamily\scriptsize, inner sep=0pt]
+        at ([xshift=0.050\paperwidth, yshift=-0.30cm]current page.north west)
+        {\ifnum\value{section}>0%
+           \ifunilu@sectioncards
+             \hyperlink{sec\thesection}{\textcolor{sectiongrey}{\secname}}%
            \else
-             \secname
+             \ifunilu@hasagenda
+               \hyperlink{agenda}{\textcolor{sectiongrey}{\secname}}%
+             \else
+               \secname
+             \fi
            \fi
-         \fi
-       \else
-         \secname
-       \fi};
-    % Top-right quiet frame counter with short subtle underline
-    \node[anchor=north east, text=titlenavy, font=\sffamily\bfseries\scriptsize, inner sep=0pt]
-      at ([xshift=-0.050\paperwidth, yshift=-0.30cm]current page.north east)
-      {\insertframenumber/\inserttotalframenumber};
-    \draw[arcgrey, line width=0.65pt, line cap=round]
-      ([xshift=-0.050\paperwidth, yshift=-0.56cm]current page.north east)
-      -- ++(-0.56cm,0);
-  \end{tikzpicture}%
+         \else
+           \secname
+         \fi};
+      \node[anchor=north east, text=titlenavy, font=\sffamily\bfseries\scriptsize, inner sep=0pt]
+        at ([xshift=-0.050\paperwidth, yshift=-0.30cm]current page.north east)
+        {\insertframenumber/\inserttotalframenumber};
+      \draw[arcgrey, line width=0.65pt, line cap=round]
+        ([xshift=-0.050\paperwidth, yshift=-0.56cm]current page.north east)
+        -- ++(-0.56cm,0);
+    \end{tikzpicture}%
+  \fi
 }
 
 \setbeamertemplate{footline}{%
@@ -348,11 +423,11 @@
   \end{tikzpicture}%
 }
 
-% ── Table of contents & Outline (v0.2.0 Presentation Map w/ subsections) ───
+% ── Table of contents & Outline (Beamer top-titled Outline over Belval) ────
 \setbeamercolor{section in toc}{fg=titlenavy}
-\setbeamercolor{section in toc shaded}{fg=titlenavy!60!white}
+\setbeamercolor{section in toc shaded}{fg=titlenavy!48!white}
 \setbeamercolor{subsection in toc}{fg=ink}
-\setbeamercolor{subsection in toc shaded}{fg=sectiongrey}
+\setbeamercolor{subsection in toc shaded}{fg=sectiongrey!65!white}
 \setbeamerfont{section in toc}{size=\normalsize,series=\bfseries,family=\sffamily}
 \setbeamerfont{subsection in toc}{size=\footnotesize,family=\sffamily}
 
@@ -360,11 +435,11 @@
   \leavevmode%
   \parbox{\linewidth}{%
     \ifnum\inserttocsectionnumber>1
-      \vspace{0.20em}%
+      \vspace{0.24em}%
       {\color{arcgrey}\hrule height 0.5pt}%
       \vspace{0.34em}%
     \fi
-    \makebox[2.1em][l]{\sffamily\bfseries\color{accentred}%
+    \makebox[2.2em][l]{\sffamily\bfseries\color{accentred}%
       \ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber}%
     {\sffamily\bfseries\color{titlenavy}\inserttocsection}%
     \par\vspace{0.18em}%
@@ -373,11 +448,11 @@
 
 \setbeamertemplate{subsection in toc}{%
   \leavevmode%
-  \hspace*{2.1em}%
-  \textcolor{arcgrey}{\rule[-0.25em]{1.0pt}{1.05em}}%
-  \hspace{0.70em}%
+  \hspace*{2.2em}%
+  \raisebox{0.18ex}{\scalebox{0.52}{$\textcolor{accentblue}{\blacksquare}$}}%
+  \hspace{0.55em}%
   {\footnotesize\color{ink}\inserttocsubsection}%
-  \par\vspace{0.08em}%
+  \par\vspace{0.10em}%
 }
 
 \NewDocumentCommand{\agendaslide}{O{}}{%
@@ -387,18 +462,34 @@
     \begin{tikzpicture}[remember picture, overlay]
       \node[anchor=center, inner sep=0pt]
         at (current page.center) {\usebox{\unilu@box@outlinebg}};
-      \fill[titlenavy, opacity=0.025]
+      \fill[white, opacity=0.35]
         (current page.south west) rectangle (current page.north east);
-      % Left title column + vertical red accent rule (clear of "Outline")
+      % Clean Beamer top-down header on shared 0.050\paperwidth margin
       \node[anchor=north west, text=accentred, font=\sffamily\bfseries\scriptsize, inner sep=0pt]
-        at ([xshift=0.062\paperwidth, yshift=-0.125\paperheight]current page.north west)
+        at ([xshift=0.050\paperwidth, yshift=-0.56cm]current page.north west)
         {PRESENTATION MAP};
-      \node[anchor=north west, text=titlenavy, font=\sffamily\bfseries\fontsize{22}{24}\selectfont, inner sep=0pt] (outlineHeading)
-        at ([xshift=0.062\paperwidth, yshift=-0.178\paperheight]current page.north west)
+      \node[anchor=north west, text=titlenavy, font=\sffamily\bfseries\fontsize{22}{24}\selectfont, inner sep=0pt]
+        at ([xshift=0.050\paperwidth, yshift=-0.94cm]current page.north west)
         {Outline};
-      \draw[accentred, line width=0.9pt]
-        ([xshift=0.235\paperwidth, yshift=-0.185\paperheight]current page.north west)
-        -- ([xshift=0.235\paperwidth, yshift=-0.680\paperheight]current page.north west);
+      % Full-width hairline + short red accent bar (echoing cover slide rule)
+      \draw[arcgrey, line width=0.55pt]
+        ([xshift=0.050\paperwidth, yshift=-1.78cm]current page.north west)
+        -- ([xshift=-0.050\paperwidth, yshift=-1.78cm]current page.north east);
+      \draw[accentred, line width=2.0pt, line cap=butt]
+        ([xshift=0.050\paperwidth, yshift=-1.78cm]current page.north west)
+        -- ++(0.075\paperwidth, 0);
+      % Standard Beamer \tableofcontents anchored cleanly below top header
+      \node[anchor=north west, inner sep=0pt]
+        at ([xshift=0.050\paperwidth, yshift=-2.18cm]current page.north west)
+        {%
+          \begin{minipage}[t]{0.90\paperwidth}
+            \if\relax\detokenize{#1}\relax
+              \tableofcontents
+            \else
+              \tableofcontents[#1]
+            \fi
+          \end{minipage}
+        };
       % Footer logos (shared margin)
       \node[anchor=south west, inner sep=0pt]
         at ([xshift=0.050\paperwidth, yshift=0.025\paperheight]current page.south west)
@@ -407,15 +498,6 @@
         at ([xshift=-0.050\paperwidth, yshift=0.025\paperheight]current page.south east)
         {\usebox{\unilu@box@sntlogo}};
     \end{tikzpicture}
-    \vspace*{0.108\paperheight}
-    \hspace*{0.220\paperwidth}%
-    \begin{minipage}[t]{0.66\paperwidth}
-      \if\relax\detokenize{#1}\relax
-        \tableofcontents
-      \else
-        \tableofcontents[#1]
-      \fi
-    \end{minipage}
   \end{frame}%
 }
 
@@ -480,8 +562,8 @@
   \fi
 }
 
-% ── Reusable Thank-You slide macro (v0.2.0 calm bold Fira Sans layout) ─────
-\NewDocumentCommand{\thankyouslide}{O{Thank you} m}{%
+% ── Reusable Thank-You slide macro (dynamically anchored, wraps cleanly) ──
+\NewDocumentCommand{\thankyouslide}{O{Thank you for your attention} m}{%
   \begin{frame}[plain,noframenumbering,t]
     \begin{tikzpicture}[remember picture, overlay]
       \fill[navybg] (current page.south west) rectangle (current page.north east);
@@ -500,16 +582,17 @@
       \node[anchor=north west, inner sep=0pt]
         at ([xshift=0.400\paperwidth, yshift=-0.095\paperheight]current page.north west)
         {\includegraphics[height=0.080\paperheight]{Assets/UniLu_White.png}};
-      \draw[periwinkle, line width=2.2pt, line cap=round]
+      \draw[accentred, line width=2.0pt, line cap=butt]
         ([xshift=0.400\paperwidth, yshift=-0.275\paperheight]current page.north west)
-        -- ([xshift=0.555\paperwidth, yshift=-0.275\paperheight]current page.north west);
-      \node[anchor=north west, font=\sffamily\bfseries\fontsize{34}{38}\selectfont, text=white, inner sep=0pt]
+        -- ++(0.085\paperwidth, 0);
+      \node[anchor=north west, text width=0.52\paperwidth, align=left,
+            font=\sffamily\bfseries\fontsize{28}{34}\selectfont, text=white, inner sep=0pt] (tyHeading)
         at ([xshift=0.400\paperwidth, yshift=-0.335\paperheight]current page.north west)
-        {#1};
-      \node[anchor=north west, text width=0.46\paperwidth, align=left,
+        {\raggedright #1};
+      \node[anchor=north west, text width=0.50\paperwidth, align=left,
             font=\sffamily\large, text=textdim, inner sep=0pt]
-        at ([xshift=0.400\paperwidth, yshift=-0.495\paperheight]current page.north west)
-        {#2};
+        at ([yshift=-0.42cm]tyHeading.south west)
+        {\raggedright #2};
     \end{tikzpicture}
   \end{frame}%
 }

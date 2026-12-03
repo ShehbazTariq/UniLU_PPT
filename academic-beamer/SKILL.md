@@ -17,19 +17,20 @@ Create, revise, compile, and audit University of Luxembourg / SnT Beamer decks w
 
 `beamerthemeblei.sty` is the single source of truth for the institutional design:
 
-- **Default (`\usetheme{blei}`)**: Fira Sans (`lining,tabular,scale=0.92`) + Fira Mono (`scale=0.86`) paired with standard LaTeX math fonts (aligned with `UniLU_MD` v0.2.0 WCAG AA tokens), cached logos and Belval skyline background, automatic section divider cards, modern left-accent callouts, and zero `biblatex` overhead.
+- **Default (`\usetheme{blei}`)**: Fira Sans (`lining,tabular,scale=0.92`) + Fira Mono (`scale=0.86`) paired with standard LaTeX math fonts (aligned with `UniLU_MD` v0.2.0 WCAG AA tokens), Beamer top section navigation bar with active navy/red indicator, cached logos and Belval skyline background, automatic section divider cards, modern left-accent callouts, and zero `biblatex` overhead.
 - **Optional flags**:
   - `\usetheme[serif]{blei}` — XCharter serif body text with Fira Sans headings.
   - `\usetheme[montserrat]{blei}` — Legacy Montserrat headings/body option.
   - `\usetheme[biblatex]{blei}` — enables `biblatex` / `biber` and `\insertreferences` (pass `-Biber` to `build.ps1`).
   - `\usetheme[nosectioncards]{blei}` — suppresses automatic `\AtBeginSection` divider cards (useful with `\agendaslide`).
+  - `\usetheme[notopbar]{blei}` — replaces the top section navigation bar with a minimal single-section header.
 
 ### Built-In Structural Macros & Environments
 
 | Construct | Purpose |
 |---|---|
-| `\agendaslide` / `\agendaslide[hideallsubsections]` | Optional Belval-skyline Presentation Map (clickable sections & subsections) |
-| `\thankyouslide[Heading]{Subtitle}` | Optional mirrored navy thank-you slide before the contact slide |
+| `\agendaslide` / `\agendaslide[hideallsubsections]` | Beamer top-titled Outline slide (`\tableofcontents` over subtle Belval skyline) |
+| `\thankyouslide[Heading]{Subtitle}` | Mirrored navy closing slide (defaults to `Thank you for your attention`) |
 | `\begin{compactblock}{Title}...\end{compactblock}` | Left-accent navy callout card (required in stacked or `<= 0.45\textwidth` columns) |
 | `\begin{alertcallout}{Title}...\end{alertcallout}` | Left-accent red callout card for boundaries, caveats, or constraints |
 | `\begin{slidequote}...\end{slidequote}` | Shaded periwinkle-accent quotation block |
