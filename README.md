@@ -2,16 +2,16 @@
 
 A clean, fast, modern Beamer theme for academic presentations at the University of Luxembourg / SnT, extended from [mvsoom/beamerthemeblei](https://github.com/mvsoom/beamerthemeblei).
 
-| Cover | Section Card | Content | Closing |
+| Cover | Content | Thank You | Closing |
 |---|---|---|---|
-| ![Title slide](preview/01_title.png) | ![Section card](preview/02_section.png) | ![Content slide](preview/03_content.png) | ![Closing slide](preview/04_closing.png) |
+| ![Title slide](preview/01_title.png) | ![Content slide](preview/03_content.png) | ![Thank you slide](preview/02_section.png) | ![Closing slide](preview/04_closing.png) |
 
 Compiled PDFs are build artifacts written to `build/` and intentionally excluded from Git.
 
 ## Features
 
-- **Unified institutional theme (`beamerthemeblei.sty`)**: Fira Sans + Fira Mono typography (aligned with `UniLU_MD` v0.2.0; tabular figures, optional `[serif]` and `[montserrat]` modes) paired with crisp standard LaTeX math, WCAG AA tokens, cached logos and Belval skyline background, and fast two-pass `pdflatex` compilation.
-- **Beamer top section bar & top-titled Outline**: clickable horizontal section tabs across the top of every content slide with active navy/red highlight (opt out via `[notopbar]`), paired with a clean top-titled `\agendaslide` Outline and automatic section divider cards.
+- **Unified institutional theme (`beamerthemeblei.sty`)**: Fira Sans + Fira Mono typography (aligned with `UniLU_MD` v0.2.0; tabular figures, optional `[serif]` and `[montserrat]` modes) paired with crisp standard LaTeX math, WCAG AA tokens, cached logos, and fast two-pass `pdflatex` compilation.
+- **Lightweight Beamer top outline bar**: minimal white-canvas horizontal section navigation with a crisp hairline rule and red active-section underline across every content slide — eliminating redundant outline and recurring section-divider slides (opt-in `[sectioncards]` or `\agendaslide` remain available if needed).
 - **Left-aligned navy cover, thank-you, and mirrored contact slides**: 16:9 TikZ geometry on a shared horizontal grid with red accent rule, built-in `\thankyouslide[Thank you for your attention]{...}`, and single or dual (LinkedIn + Website) QR card support.
 - **Modern academic components**: left-accent `compactblock` and `alertcallout` cards, `slidequote` shaded quotations, `\slidecaption{...}` figure/table captions, `speclist` key-value tables, `\takeaway{...}` strip, `\colorboxed`, `\missingfigure{}` drafting placeholders, and `\notes{...}` speaker notes.
 - **Dual-mode footer citations**: unnumbered `\framecite[row]{...}` and numbered `\deckcite{n}` + `\slidefootcite[row]{n}{...}` strictly bounded inside the bottom logo safe band. Optional `[biblatex]` theme flag for `biblatex` / `biber`.

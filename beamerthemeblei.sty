@@ -4,12 +4,13 @@
 % extended from mvsoom/beamerthemeblei and visually aligned with UniLU_MD v0.2.0.
 %
 % Theme options:
-%   \usetheme{blei}                % default: Fira Sans + Fira Mono + LaTeX math + top section bar
+%   \usetheme{blei}                % default: Fira Sans + Fira Mono + LaTeX math + light top outline bar
 %   \usetheme[serif]{blei}         % optional: XCharter serif body + Fira Sans titles
 %   \usetheme[montserrat]{blei}    % optional: Montserrat sans body/headings
 %   \usetheme[biblatex]{blei}      % optional: load biblatex/biber & \insertreferences
-%   \usetheme[nosectioncards]{blei}% optional: suppress automatic \AtBeginSection cards
-%   \usetheme[notopbar]{blei}      % optional: minimal single-section header instead of top section bar
+%   \usetheme[sectioncards]{blei}  % optional: enable automatic \AtBeginSection divider cards
+%   \usetheme[nosectioncards]{blei}% compatibility no-op (section cards are off by default)
+%   \usetheme[notopbar]{blei}      % optional: minimal single-section header instead of top outline bar
 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{beamerthemeblei}[2026/12/03 UniLU/SnT Academic Beamer Theme v0.2]
@@ -18,13 +19,14 @@
 \newif\ifunilu@serif\unilu@seriffalse
 \newif\ifunilu@montserrat\unilu@montserratfalse
 \newif\ifunilu@biblatex\unilu@biblatexfalse
-\newif\ifunilu@sectioncards\unilu@sectioncardstrue
+\newif\ifunilu@sectioncards\unilu@sectioncardsfalse
 \newif\ifunilu@topbar\unilu@topbartrue
 \newif\ifunilu@hasagenda\unilu@hasagendafalse
 
 \DeclareOptionBeamer{serif}{\unilu@seriftrue}
 \DeclareOptionBeamer{montserrat}{\unilu@montserrattrue}
 \DeclareOptionBeamer{biblatex}{\unilu@biblatextrue}
+\DeclareOptionBeamer{sectioncards}{\unilu@sectioncardstrue}
 \DeclareOptionBeamer{nosectioncards}{\unilu@sectioncardsfalse}
 \DeclareOptionBeamer{notopbar}{\unilu@topbarfalse}
 \ProcessOptionsBeamer
@@ -151,28 +153,24 @@
 \setbeamersize{text margin left=0.050\paperwidth,text margin right=0.050\paperwidth}
 \setbeamertemplate{navigation symbols}{}
 
-% Beamer top section navigation bar (clean UniLU light strip with navy/red active tab)
-\setbeamercolor{unilu topbar}{bg=softbg,fg=ink}
+% Lightweight Beamer top outline bar (pure white canvas + content-width hairline)
 \setbeamerfont{section in head/foot}{size=\scriptsize,family=\sffamily}
-\setbeamercolor{section in head/foot}{fg=titlenavy,bg=softbg}
-\setbeamercolor{section in head/foot shaded}{fg=sectiongrey,bg=softbg}
+\setbeamercolor{section in head/foot}{fg=titlenavy,bg=white}
+\setbeamercolor{section in head/foot shaded}{fg=sectiongrey,bg=white}
 
 \newsavebox{\unilu@nav@box}
 \newif\ifunilu@nav@first
 
 \setbeamertemplate{section in head/foot}{%
-  \sbox{\unilu@nav@box}{\sffamily\bfseries\scriptsize%
-    \textcolor{accentred}{\ifnum\insertsectionheadnumber<10 0\fi\insertsectionheadnumber}\hspace{0.32em}%
-    \textcolor{titlenavy}{\insertsectionhead}}%
+  \sbox{\unilu@nav@box}{\sffamily\bfseries\fontsize{6.8}{8}\selectfont\textcolor{titlenavy}{\insertsectionhead}}%
   \makebox[\wd\unilu@nav@box][l]{%
-    \rlap{\raisebox{-0.20cm}[0pt][0pt]{\textcolor{accentred}{\rule{\wd\unilu@nav@box}{1.8pt}}}}%
+    \rlap{\raisebox{-0.145cm}[0pt][0pt]{\textcolor{accentred}{\rule{\wd\unilu@nav@box}{1.15pt}}}}%
     \usebox{\unilu@nav@box}%
   }%
 }
 
 \setbeamertemplate{section in head/foot shaded}{%
-  {\sffamily\scriptsize\textcolor{sectiongrey!78}{%
-    \ifnum\insertsectionheadnumber<10 0\fi\insertsectionheadnumber\hspace{0.30em}\insertsectionhead}}%
+  {\sffamily\fontsize{6.8}{8}\selectfont\textcolor{sectiongrey!55}{\insertsectionhead}}%
 }
 
 \newcommand{\unilu@topbar@sections}{%
@@ -184,7 +182,7 @@
         \ifunilu@nav@first
           \unilu@nav@firstfalse
         \else
-          \hskip 1.45em minus 0.85em\relax
+          \hskip 1.45em minus 0.80em\relax
         \fi
         \def\insertsectionhead{##2}%
         \def\insertsectionheadnumber{##1}%
@@ -204,7 +202,7 @@
 
 \setbeamertemplate{frametitle}{%
   \ifunilu@topbar
-    \vspace{0.50em}%
+    \vspace{0.55em}%
   \else
     \vspace{1.15em}%
   \fi
@@ -214,22 +212,22 @@
 
 \setbeamertemplate{headline}{%
   \ifunilu@topbar
-    \begin{beamercolorbox}[wd=\paperwidth,ht=0.44cm,dp=0.20cm]{unilu topbar}%
-      \hbox to\paperwidth{%
-        \hspace*{0.050\paperwidth}%
-        \unilu@topbar@sections
-        \hfill
-        {\sffamily\bfseries\scriptsize%
-          \ifunilu@hasagenda
-            \hyperlink{agenda}{\textcolor{titlenavy}{\insertframenumber/\inserttotalframenumber}}%
-          \else
-            \textcolor{titlenavy}{\insertframenumber/\inserttotalframenumber}%
-          \fi}%
-        \hspace*{0.050\paperwidth}%
-      }%
-    \end{beamercolorbox}%
-    \nointerlineskip
-    \noindent\textcolor{arcgrey}{\rule{\paperwidth}{0.5pt}}%
+    \vspace*{0.24cm}%
+    \hbox to\paperwidth{%
+      \hspace*{0.050\paperwidth}%
+      \vphantom{Agyp}%
+      \rlap{\raisebox{-0.145cm}[0pt][0pt]{\textcolor{arcgrey!60}{\rule{0.90\paperwidth}{0.4pt}}}}%
+      \unilu@topbar@sections
+      \hfill
+      {\sffamily\fontsize{6.8}{8}\selectfont\textcolor{sectiongrey}{%
+        \ifunilu@hasagenda
+          \hyperlink{agenda}{\textcolor{sectiongrey}{\insertframenumber/\inserttotalframenumber}}%
+        \else
+          \insertframenumber/\inserttotalframenumber
+        \fi}}%
+      \hspace*{0.050\paperwidth}%
+    }%
+    \vspace*{0.16cm}%
   \else
     \begin{tikzpicture}[remember picture, overlay]
       \node[anchor=north west, text=sectiongrey, font=\sffamily\scriptsize, inner sep=0pt]
