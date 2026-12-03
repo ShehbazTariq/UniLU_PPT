@@ -37,6 +37,7 @@
 % ── Core packages (minimal & fast) ─────────────────────────────────────────
 \RequirePackage[T1]{fontenc}
 \RequirePackage[utf8]{inputenc}
+\IfFileExists{anyfontsize.sty}{\RequirePackage{anyfontsize}}{}
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,calc,fit,positioning}
 \RequirePackage{ragged2e}
@@ -411,7 +412,7 @@
 % ── Citations (safe footer band between UniLU & SnT logos) ─────────────────
 \newcommand{\citelink}[2]{\href{#1}{\small\color{sectiongrey}[#2]}}
 \newcommand{\citehere}[1]{\textsuperscript{\scriptsize\bfseries\textcolor{accentblue}{#1}}}
-\newcommand{\deckcite}[1]{\textsuperscript{\fontsize{5.5}{6}\selectfont\bfseries\textcolor{accentblue}{#1}}}
+\newcommand{\deckcite}[1]{\hspace{0.08em}\textsuperscript{\fontsize{5.5}{6}\selectfont\bfseries\textcolor{accentblue}{#1}}}
 
 % Unnumbered provenance footer (native UniLU_PPT style)
 \NewDocumentCommand{\slidecite}{O{1} m}{%

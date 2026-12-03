@@ -481,6 +481,14 @@ def _is_math_accent_span(text: str) -> bool:
     return all(ch in MATH_ACCENT_CHARS or 0x0300 <= ord(ch) <= 0x036F for ch in stripped)
 
 
+def _is_superscript_cite_span(span: dict[str, Any]) -> bool:
+    size = float(span.get("size", 99.0))
+    if size > 6.2:
+        return False
+    stripped = "".join(ch for ch in str(span.get("text", "")) if not ch.isspace())
+    return bool(re.fullmatch(r"\d+(?:,\d+)*", stripped))
+
+
 def inspect_page_text_geometry(
     spans: list[dict[str, Any]],
     width: float,
@@ -505,10 +513,10 @@ def inspect_page_text_geometry(
             ))
 
     for idx, first in enumerate(spans):
-        if _is_math_accent_span(first["text"]):
+        if _is_math_accent_span(first["text"]) or _is_superscript_cite_span(first):
             continue
         for second in spans[idx + 1 :]:
-            if _is_math_accent_span(second["text"]):
+            if _is_math_accent_span(second["text"]) or _is_superscript_cite_span(second):
                 continue
             if first["block"] == second["block"] and first["line"] == second["line"]:
                 continue
