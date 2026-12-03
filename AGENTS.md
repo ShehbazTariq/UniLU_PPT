@@ -6,7 +6,7 @@ This repository is the canonical University of Luxembourg / SnT Beamer presentat
 
 | Path | Ownership | Edit per talk? |
 |---|---|---|
-| `beamerthemeblei.sty` | Institutional palette, Montserrat typography, chrome, callouts, section cards, outline, citations | Only when redesigning the theme |
+| `beamerthemeblei.sty` | Institutional WCAG AA palette, Fira Sans + Fira Mono typography, chrome, callouts, section cards, outline, citations | Only when redesigning the theme |
 | `Sections/00_preamble.tex` | Document class, `\usetheme{blei}` options, math macros, speaker-notes helper | Rarely (talk-specific macros only) |
 | `Sections/01_metadata.tex` | Title, author, institute, event, date, contact info, QR paths | **Yes — always first** |
 | `Sections/02_title_slide.tex` | Navy cover slide (16:9 TikZ geometry) | Preserve unless redesigning |

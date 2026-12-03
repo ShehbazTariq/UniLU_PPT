@@ -1,5 +1,5 @@
 % ───────────────────────────────────────────────────────────────────────────
-%  TITLE SLIDE  (driven by metadata in Sections/01_metadata.tex)
+%  TITLE SLIDE  (v0.2.0 left-aligned column on shared 0.050\paperwidth grid)
 % ───────────────────────────────────────────────────────────────────────────
 \begin{frame}[plain,t]
 \begin{tikzpicture}[remember picture, overlay]
@@ -8,7 +8,6 @@
   \fill[navybg] (current page.south west) rectangle (current page.north east);
 
   %% ── Corner geometry (accent arcs first, periwinkle panel on top) ────────
-  %  16x9 grid (10mm/unit at aspectratio=169).
   \begin{scope}[shift={(current page.south west)},
                 x=0.0625\paperwidth, y=0.1111111\paperheight]
 
@@ -29,66 +28,75 @@
 
   \end{scope}
 
-  %% ── Title (vertically balanced upper-left zone, bold Montserrat) ────────
-  \node[anchor=west,
+  %% ── Title (grows upward from fixed baseline above the red accent rule) ──
+  \node[anchor=south west,
         text width=0.60\paperwidth,
         align=left,
         inner sep=0pt,
-        font=\sffamily\bfseries\fontsize{20}{24}\selectfont,
+        font=\sffamily\bfseries\fontsize{21}{25}\selectfont,
         text=white]
-    at ([xshift=0.055\paperwidth, yshift=-0.240\paperheight] current page.north west)
-    {\inserttitle};
+    at ([xshift=0.050\paperwidth, yshift=-0.398\paperheight] current page.north west)
+    {\raggedright\inserttitle};
 
-  %% ── Author & affiliation (centred in left 70% visual field) ─────────────
-  \node[anchor=north,
-        text width=0.64\paperwidth,
-        align=center,
+  %% ── Short red accent rule ───────────────────────────────────────────────
+  \draw[accentred, line width=2.0pt, line cap=butt]
+    ([xshift=0.050\paperwidth, yshift=-0.442\paperheight] current page.north west)
+    -- ++(0.075\paperwidth, 0);
+
+  %% ── Left-aligned metadata column (v0.2.0 shared margin) ─────────────────
+  \node[anchor=north west,
+        text width=0.60\paperwidth,
+        align=left,
+        inner sep=0pt,
         font=\sffamily\bfseries\large,
-        text=white]
-    at ([xshift=0.360\paperwidth, yshift=-0.435\paperheight] current page.north west)
+        text=white] (coverAuthor)
+    at ([xshift=0.050\paperwidth, yshift=-0.492\paperheight] current page.north west)
     {\insertauthor};
 
-  \node[anchor=north,
-        text width=0.62\paperwidth,
-        align=center,
+  \node[anchor=north west,
+        text width=0.58\paperwidth,
+        align=left,
+        inner sep=0pt,
         font=\sffamily\footnotesize,
-        text=textdim]
-    at ([xshift=0.360\paperwidth, yshift=-0.505\paperheight] current page.north west)
-    {\insertinstitute};
+        text=textdim] (coverInst)
+    at ([yshift=-0.20cm] coverAuthor.south west)
+    {\raggedright\insertinstitute};
 
-  %% ── Event & date block ──────────────────────────────────────────────────
-  \node[anchor=north,
-        text width=0.64\paperwidth,
-        align=center,
-        font=\sffamily\bfseries\Large,
-        text=accentblue]
-    at ([xshift=0.360\paperwidth, yshift=-0.640\paperheight] current page.north west)
+  \node[anchor=north west,
+        text width=0.60\paperwidth,
+        align=left,
+        inner sep=0pt,
+        font=\sffamily\bfseries\normalsize,
+        text=blueonnavy] (coverEvent)
+    at ([yshift=-0.56cm] coverInst.south west)
     {\eventname};
 
-  \node[anchor=north,
-        text width=0.64\paperwidth,
-        align=center,
-        font=\sffamily\bfseries\small,
-        text=white]
-    at ([xshift=0.360\paperwidth, yshift=-0.720\paperheight] current page.north west)
+  \node[anchor=north west,
+        text width=0.60\paperwidth,
+        align=left,
+        inner sep=0pt,
+        font=\sffamily\small,
+        text=white] (coverEventFull)
+    at ([yshift=-0.12cm] coverEvent.south west)
     {\eventfull};
 
-  \node[anchor=north,
-        text width=0.64\paperwidth,
-        align=center,
+  \node[anchor=north west,
+        text width=0.60\paperwidth,
+        align=left,
+        inner sep=0pt,
         font=\sffamily\footnotesize,
         text=textdim]
-    at ([xshift=0.360\paperwidth, yshift=-0.815\paperheight] current page.north west)
+    at ([yshift=-0.20cm] coverEventFull.south west)
     {\insertdate};
 
-  %% ── Institutional logos ─────────────────────────────────────────────────
+  %% ── Institutional logos (shared 0.050\paperwidth margin) ────────────────
   \node[anchor=south west, inner sep=0pt]
-    at ([xshift=0.028\paperwidth, yshift=0.026\paperheight] current page.south west)
-    {\includegraphics[height=0.072\paperheight]{Assets/UniLu_White.png}};
+    at ([xshift=0.050\paperwidth, yshift=0.026\paperheight] current page.south west)
+    {\includegraphics[height=0.068\paperheight]{Assets/UniLu_White.png}};
 
   \node[anchor=south east, inner sep=0pt]
-    at ([xshift=-0.028\paperwidth, yshift=0.026\paperheight] current page.south east)
-    {\includegraphics[height=0.062\paperheight]{Assets/SnT_White.png}};
+    at ([xshift=-0.050\paperwidth, yshift=0.026\paperheight] current page.south east)
+    {\includegraphics[height=0.060\paperheight]{Assets/SnT_White.png}};
 
 \end{tikzpicture}
 \end{frame}

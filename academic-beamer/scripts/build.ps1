@@ -33,7 +33,8 @@ Get-Process Acrobat, AcroRd32, SumatraPDF, FoxitReader, texworks -ErrorAction Si
   Stop-Process -Force -ErrorAction SilentlyContinue
 
 $rootPath = (Resolve-Path -LiteralPath $Root).Path
-Set-Location -LiteralPath $rootPath
+Push-Location -LiteralPath $rootPath
+try {
 
 $buildDir = Join-Path $rootPath $OutDir
 if ($Clean -and (Test-Path -LiteralPath $buildDir)) {
@@ -107,6 +108,10 @@ if (Test-Path -LiteralPath $log) {
 
 if ($Open -and $ok) {
   & explorer $pdf
+}
+
+} finally {
+  Pop-Location
 }
 
 if (-not $ok) { exit 1 }

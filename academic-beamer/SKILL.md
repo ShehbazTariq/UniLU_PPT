@@ -17,9 +17,10 @@ Create, revise, compile, and audit University of Luxembourg / SnT Beamer decks w
 
 `beamerthemeblei.sty` is the single source of truth for the institutional design:
 
-- **Default (`\usetheme{blei}`)**: Montserrat sans-serif typography (`scale=0.88`) paired with standard LaTeX math fonts, cached logos and Belval skyline background, automatic section divider cards, modern left-accent callouts, and zero `biblatex` overhead.
+- **Default (`\usetheme{blei}`)**: Fira Sans (`lining,tabular,scale=0.92`) + Fira Mono (`scale=0.86`) paired with standard LaTeX math fonts (aligned with `UniLU_MD` v0.2.0 WCAG AA tokens), cached logos and Belval skyline background, automatic section divider cards, modern left-accent callouts, and zero `biblatex` overhead.
 - **Optional flags**:
-  - `\usetheme[serif]{blei}` — Charter serif body text with Montserrat headings.
+  - `\usetheme[serif]{blei}` — XCharter serif body text with Fira Sans headings.
+  - `\usetheme[montserrat]{blei}` — Legacy Montserrat headings/body option.
   - `\usetheme[biblatex]{blei}` — enables `biblatex` / `biber` and `\insertreferences` (pass `-Biber` to `build.ps1`).
   - `\usetheme[nosectioncards]{blei}` — suppresses automatic `\AtBeginSection` divider cards (useful with `\agendaslide`).
 
@@ -27,10 +28,12 @@ Create, revise, compile, and audit University of Luxembourg / SnT Beamer decks w
 
 | Construct | Purpose |
 |---|---|
-| `\agendaslide` | Optional Belval-skyline Presentation Map (numbered clickable sections) |
+| `\agendaslide` / `\agendaslide[hideallsubsections]` | Optional Belval-skyline Presentation Map (clickable sections & subsections) |
 | `\thankyouslide[Heading]{Subtitle}` | Optional mirrored navy thank-you slide before the contact slide |
 | `\begin{compactblock}{Title}...\end{compactblock}` | Left-accent navy callout card (required in stacked or `<= 0.45\textwidth` columns) |
 | `\begin{alertcallout}{Title}...\end{alertcallout}` | Left-accent red callout card for boundaries, caveats, or constraints |
+| `\begin{slidequote}...\end{slidequote}` | Shaded periwinkle-accent quotation block |
+| `\slidecaption{...}` | Secondary muted figure or table caption |
 | `\begin{speclist} \specitem{K}{V} \end{speclist}` | Clean horizontal-rule key-value specification list |
 | `\takeaway{...}` | Thin red rule + bold navy bottom takeaway strip |
 | `\framecite[row]{...}` | Unnumbered footer citation in the safe band between the logos (`row` = 1..4) |
